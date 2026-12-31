@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratório Robô — Módulos 1, 2 e 3</title>
+</head>
+<body style="margin:0;background:#080f1d">
+<div id="lab-robo-app">
+<style>
+#lab-robo-app {
+ font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+ background:#0b1525;
+ color:#e7effa;
+ min-height:500px;
+ border-radius:12px;
+ overflow:hidden;
+ line-height:1.38
+}
+#lab-robo-app *{box-sizing:border-box}
+#lab-robo-app .top{
+ background:linear-gradient(120deg,#132d49,#101c31);
+ padding:18px 20px;
+ border-bottom:1px solid #2b4762
+}
+#lab-robo-app .eyebrow{
+ font-size:10px;
+ letter-spacing:1.5px;
+ color:#89c9e6;
+ text-transform:uppercase
+}
+#lab-robo-app h2{
+ margin:4px 0;
+ font-size:22px;
+ line-height:1.2;
+ color:#f3f8ff
+}
+#lab-robo-app .muted{font-size:12px;color:#a4b6cf}
+#lab-robo-app .body{
+ display:grid;
+ grid-template-columns:188px minmax(0,1fr)
+}
+#lab-robo-app .sidebar{
+ padding:9px;
+ background:#0f1d30;
+ border-right:1px solid #28405c;
+ max-height:760px;
+ overflow-y:auto
+}
+#lab-robo-app button{font-family:inherit;cursor:pointer}
+#lab-robo-app .nav{
+ border:1px solid transparent;
+ background:transparent;
+ color:#b2c3d9;
+ text-align:left;
+ display:block;
+ width:100%;
+ font-size:11px;
+ line-height:1.3;
+ padding:10px 9px;
+ border-radius:8px;
+ margin-bottom:4px
+}
+#lab-robo-app .nav.selected{
+ background:#153e54;
+ border-color:#2e9fc1;
+ color:#f6feff
+}
+#lab-robo-app .nav .num{
+ font-weight:bold;
+ margin-right:5px;
+ color:#6ad9f5
+}
+#lab-robo-app .nav small{
+ display:block;
+ color:#869cb9;
+ font-size:10px;
+ margin-top:3px
+}
+#lab-robo-app .main{padding:17px;min-width:0}
+#lab-robo-app h3{
+ font-size:18px;
+ line-height:1.2;
+ margin:5px 0 12px
+}
+#lab-robo-app .kicker{
+ font-size:11px;
+ font-weight:650;
+ color:#64d8ef;
+ letter-spacing:.6px
+}
+#lab-robo-app .tabs{
+ display:flex;
+ gap:6px;
+ flex-wrap:wrap;
+ margin:13px 0
+}
+#lab-robo-app .tab,#lab-robo-app .switch{
+ border:1px solid #425c79;
+ background:#1b2b41;
+ color:#d9e8f8;
+ padding:9px 11px;
+ border-radius:8px;
+ font-size:12px
+}
+#lab-robo-app .tab.selected,
+#lab-robo-app .switch.selected{
+ border-color:#35d4ed;
+ background:#15536a;
+ color:white
+}
+#lab-robo-app .controls{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ flex-wrap:wrap;
+ margin:12px 0
+}
+#lab-robo-app .panel{
+ background:#122238;
+ border:1px solid #304662;
+ border-radius:11px;
+ padding:13px;
+ margin:12px 0
+}
+#lab-robo-app .result{
+ color:#7ce6fa;
+ font-size:19px;
+ font-weight:750;
+ line-height:1.35
+}
+#lab-robo-app .expl{
+ font-size:12px;
+ color:#c3d1e4;
+ margin-top:7px;
+ line-height:1.5
+}
+#lab-robo-app svg{
+ display:block;
+ width:100%;
+ height:auto;
+ max-height:270px;
+ background:#0a182a;
+ border:1px solid #2c4560;
+ border-radius:10px
+}
+#lab-robo-app .gbox{
+ fill:#234360;
+ stroke:#7194b5;
+ stroke-width:1.6
+}
+#lab-robo-app .wire{
+ fill:none;
+ stroke-width:3;
+ stroke-linejoin:round;
+ stroke-linecap:round
+}
+#lab-robo-app .pulse{
+ fill:none;
+ stroke:#c3f5ff;
+ stroke-width:4;
+ stroke-dasharray:3 11;
+ animation:robo-pulse 0.9s linear infinite;
+ stroke-linecap:round
+}
+@keyframes robo-pulse {
+ to{stroke-dashoffset:-28}
+}
+#lab-robo-app .svgtxt{
+ fill:#e2eaf5;
+ font:12px system-ui,sans-serif
+}
+#lab-robo-app .svgsmall{
+ fill:#a3bdd8;
+ font:10px system-ui,sans-serif
+}
+#lab-robo-app .truth{
+ width:100%;
+ border-collapse:collapse;
+ font-size:12px;
+ text-align:center;
+ margin:10px 0
+}
+#lab-robo-app .truth th,
+#lab-robo-app .truth td{
+ padding:7px;
+ border-bottom:1px solid #314762
+}
+#lab-robo-app .truth .highlight{
+ background:#13516a;
+ color:#b7f5ff
+}
+#lab-robo-app .note{
+ font-size:11px;
+ color:#9cafc8
+}
+#lab-robo-app .pill{
+ display:inline-block;
+ font-size:10px;
+ color:#bdeffc;
+ border:1px solid #237493;
+ background:#12384d;
+ border-radius:99px;
+ padding:3px 8px
+}
+#lab-robo-app .time{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ margin:10px 0;
+ flex-wrap:wrap
+}
+#lab-robo-app input[type=range]{
+ accent-color:#27c5e3;
+ width:110px
+}
+#lab-robo-app .mini{
+ font-size:11px;
+ color:#99b1ce
+}
+#lab-robo-app .formula{
+ font-family:ui-monospace,Consolas,monospace;
+ color:#d3f9ff;
+ word-break:break-word
+}
+@media(max-width:570px){
+ #lab-robo-app .body{grid-template-columns:1fr}
+ #lab-robo-app .sidebar{
+  display:flex;
+  gap:4px;
+  max-height:104px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  border-right:0;
+  border-bottom:1px solid #28405c
+ }
+ #lab-robo-app .nav{min-width:138px;max-width:138px}
+ #lab-robo-app .main{padding:13px}
+ #lab-robo-app .top{padding:15px}
+}
+</style>
+<div class="top">
+ <div class="eyebrow">Estudos interativos • Lista de Robô</div>
+ <h2>Laboratório Robô</h2>
+ <div class="muted">14 módulos no menu • Módulos 1, 2 e 3 com experiências interativas</div>
+</div>
+<div class="body">
+ <aside class="sidebar" id="robo-side"></aside>
+ <main class="main" id="robo-main"></main>
+</div>
+</div>
+<script>
+(function(){
+const app=document.getElementById('lab-robo-app');
+if(app.dataset.started)return;
+app.dataset.started='1';
+const names=[
+ 'Fundamentos Lógicos e Digitais',
+ 'Circuitos Combinacionais',
+ 'Circuitos Sequenciais',
+ 'Memória Digital',
+ 'Processador de 8 Bits',
+ 'Arquitetura e Software de Base',
+ 'Redes de Computadores',
+ 'Microcontroladores e Embarcados',
+ 'Robótica e Controle',
+ 'Sistemas e Dados',
+ 'Inteligência Artificial',
+ 'Arquitetura Avançada',
+ 'Representação e Tratamento de Dados',
+ 'Integração e Sistemas Inteligentes'
+];
+const s={
+ module:0,tab1:'basicas',tab2:'meio',
+ depth:0,drillGate:0,gate:'AND',
+ universal:'NAND',target:'AND',law:'AND',
+ a:1,b:0,c:0,sel:0,paused:false,speed:1,
+ tab3:'sr',srS:0,srR:0,srQ:0,srInvalid:false,
+ dlD:0,dlE:0,dlQ:0,ffD:0,ffClock:0,
+ ffQ:0,ffEdges:0,regD:[1,0,1,0],
+ regQ:[0,0,0,0],regLoads:0,
+ counter:0,counterPulses:0
+};
+const gateList=['AND','OR','NOT','NAND','NOR','XOR','XNOR'];
+const descr={
+ AND:'A saída vale 1 somente quando A e B são 1.',
+ OR:'A saída vale 1 quando pelo menos uma entrada é 1.',
+ NOT:'A saída é o inverso do bit A.',
+ NAND:'É o contrário de AND.',
+ NOR:'É o contrário de OR.',
+ XOR:'A saída vale 1 quando as entradas são diferentes.',
+ XNOR:'A saída vale 1 quando as entradas são iguais.'
+};
+const q=(selector)=>app.querySelector(selector);
+const calc=(op,x,y)=>({
+ AND:x&y,OR:x|y,NOT:1-x,
+ NAND:1-(x&y),NOR:1-(x|y),
+ XOR:x^y,XNOR:1-(x^y)
+})[op];
+
+const btn=(label,action,value,active=false)=>`<button type="button" class="${action==='tab1'||action==='tab2'||action==='gate'||action==='universal'||action==='target'||action==='law'||action==='tab3'||action==='depth'||action==='drillGate'?'tab':'switch'} ${active?'selected':''}" data-action="${action}" data-value="${value}">${label}</button>`;
+
+function wire(d,v){
+ return `<path d="${d}" class="wire" stroke="${v?'#1485aa':'#62748a'}"/>`+
+ (v?`<path d="${d}" class="pulse" style="animation-duration:${(1/s.speed).toFixed(2)}s;animation-play-state:${s.paused?'paused':'running'}"/>`:'');
+}
+
+function box(x,y,w,h,label,value,small=''){
+ return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" class="gbox"/><text x="${x+w/2}" y="${y+22}" text-anchor="middle" class="svgtxt" font-weight="700">${label}</text><text x="${x+w/2}" y="${y+39}" text-anchor="middle" class="svgsmall">${small||'Saída: '+value}</text>`;
+}
+
+function frame(inner){
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 225" aria-label="Circuito com sinais animados"><defs><pattern id="robogrid2" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#30455d"/></pattern></defs><rect width="440" height="225" fill="url(#robogrid2)"/>${inner}</svg>`;
+}
+
+function dot(x,y,v){
+ return `<circle cx="${x}" cy="${y}" r="7" fill="${v?'#24d7ed':'#5c6c84'}" stroke="${v?'#aaf5ff':'#8797aa'}" stroke-width="1.5"/>`;
+}
+
+function label(x,y,text){
+ return `<text x="${x}" y="${y}" class="svgtxt">${text}</text>`;
+}
+
+function output(y){
+ return `${dot(416,112,y)}${label(391,85,'Y = '+y)}`;
+}
+
+function drawBasic(){
+ const A=s.a,B=s.b,Y=calc(s.gate,A,B),n=s.gate==='NOT';
+ let w=wire(n?'M45 112 H165':'M45 61 H120 V93 H165',A);
+ if(!n)w+=wire('M45 160 H120 V131 H165',B);
+ w+=wire('M290 112 H416',Y);
+ return frame(w+box(165,80,125,65,s.gate,Y)+label(17,n?116:65,'A')+dot(45,n?112:61,A)+(n?'':label(17,164,'B')+dot(45,160,B))+output(Y));
+}
+
+function universalStages(){
+ const base=s.universal,target=s.target,A=s.a,B=s.b;
+ let g1,g2,g3,Y,expr,variant;
+ if(target==='NOT'){
+  g1=calc(base,A,A);
+  Y=g1;
+  variant='one';
+  expr=`${base}(A, A) = ¬A`;
+ }
+ else if((base==='NAND'&&target==='AND')||(base==='NOR'&&target==='OR')){
+  g1=calc(base,A,B);
+  g2=calc(base,g1,g1);
+  Y=g2;
+  variant='two';
+  expr=`${base}(${base}(A, B), ${base}(A, B))`;
+ }
+ else{
+  g1=calc(base,A,A);
+  g2=calc(base,B,B);
+  g3=calc(base,g1,g2);
+  Y=g3;
+  variant='three';
+  expr=`${base}(${base}(A, A), ${base}(B, B))`;
+ }
+ return {g1,g2,g3,Y,expr,variant};
+}
+
+function drawUniversal(){
+ const A=s.a,B=s.b,base=s.universal,d=universalStages();
+ let g='';
+ if(d.variant==='one'){
+  g=wire('M45 112 H170',A)+wire('M270 112 H416',d.Y)+box(170,78,100,68,base,d.Y,'A nas 2 entradas')+label(17,116,'A')+dot(45,112,A)+output(d.Y);
+ }else if(d.variant==='two'){
+  g=wire('M45 65 H110 V96 H132',A)+wire('M45 158 H110 V128 H132',B)+wire('M232 112 H274',d.g1)+wire('M374 112 H416',d.Y)+box(132,78,100,68,base,d.g1)+box(274,78,100,68,base,d.Y,'g1 nas 2 entradas')+label(17,69,'A')+label(17,162,'B')+dot(45,65,A)+dot(45,158,B)+output(d.Y);
+ }else{
+  g=wire('M45 53 H150',A)+wire('M45 171 H150',B)+wire('M245 79 H274 V103 H304',d.g1)+wire('M245 151 H274 V132 H304',d.g2)+wire('M392 117 H416',d.Y)+box(150,45,95,61,base,d.g1,'A, A')+box(150,123,95,61,base,d.g2,'B, B')+box(304,87,88,61,base,d.Y,'g1, g2')+label(17,57,'A')+label(17,175,'B')+dot(45,53,A)+dot(45,171,B)+output(d.Y);
+ }
+ return frame(g);
+}
+
+function drawMorgan(){
+ const A=s.a,B=s.b,and=s.law==='AND';
+ const left=and?1-(A&B):1-(A|B);
+ const nA=1-A,nB=1-B;
+ const right=and?(nA|nB):(nA&nB);
+ const rightGate=and?'OR':'AND';
+ let g='';
+ g+=label(18,31,'Lado esquerdo')+wire('M38 65 H139',A)+wire('M38 90 H139',B)+box(139,48,140,57,and?'AND → NOT':'OR → NOT',left)+wire('M279 76 H411',left)+dot(38,65,A)+dot(38,90,B)+dot(411,76,left);
+ g+=label(18,130,'Lado direito')+wire('M38 156 H140',nA)+wire('M38 185 H140',nB)+box(140,137,129,60,'NOT A / NOT B',0,`¬A=${nA} · ¬B=${nB}`)+wire('M269 165 H309',right)+box(309,137,90,60,rightGate,right)+wire('M399 165 H411',right)+dot(38,156,nA)+dot(38,185,nB)+dot(411,165,right);
+ return frame(g);
+}
+
+function drawComb(){
+ const mode=s.tab2,A=s.a,B=s.b,C=s.c,S=s.sel;
+ let heading,vals,formula,explanation;
+
+ if(mode==='meio'){
+  const sum=A^B,carry=A&B;
+  heading='Meio somador';
+  vals=[['Soma',sum],['Vai-um',carry]];
+  formula=`S = A ⊕ B = ${sum}; Cout = A · B = ${carry}`;
+  explanation='Duas entradas são combinadas por XOR (soma) e AND (vai-um). Não há carry-in.';
+ }
+ else if(mode==='completo'){
+  const sum=A^B^C,carry=(A&B)|(C&(A^B));
+  heading='Somador completo';
+  vals=[['Soma',sum],['Vai-um',carry]];
+  formula=`S = A ⊕ B ⊕ Cin = ${sum}; Cout = AB + Cin(A ⊕ B) = ${carry}`;
+  explanation='Soma A, B e o vai-um da coluna anterior. Na próxima coluna, Cout vira Cin.';
+ }
+ else if(mode==='mux'){
+  const Y=S?B:A;
+  heading='Multiplexador 2:1';
+  vals=[['Saída Y',Y]];
+  formula=`Y = ${S?'B':'A'} = ${Y}, porque S = ${S}`;
+  explanation='S escolhe qual entrada passa: S=0 usa A; S=1 usa B.';
+ }
+ else{
+  const idx=(A<<1)|B;
+  heading='Decodificador 2→4';
+  vals=[0,1,2,3].map(i=>['Y'+i,+(idx===i)]);
+  formula=`A1A0 = ${A}${B} → Y${idx} = 1`;
+  explanation='O par de bits A1A0 ativa exatamente uma das quatro saídas.';
+ }
+
+ let g='';
+ if(mode==='decoder'){
+  g=wire('M40 68 H150',A)
+   +wire('M40 145 H150',B)
+   +box(150,75,140,83,'DEC 2→4',0,'A1, A0')
+   +label(12,72,'A1')
+   +label(12,149,'A0')
+   +dot(40,68,A)
+   +dot(40,145,B)
+   +vals.map((v,i)=>
+     wire(`M290 ${98+i*20} H390`,v[1])
+     +dot(390,98+i*20,v[1])
+     +label(398,102+i*20,'Y'+i)
+    ).join('');
+ }
+ else{
+  g=wire('M40 70 H157',A)
+   +wire('M40 107 H157',B)
+   +(mode==='completo'?wire('M40 155 H157',C):'')
+   +box(
+     157,62,137,103,
+     mode==='meio'?'XOR + AND':
+     mode==='completo'?'Somador completo':'MUX 2:1',
+     0,
+     mode==='mux'?'Seletor = '+S:'Circuito aritmético'
+    )
+   +label(15,62,'A')
+   +label(15,111,'B')
+   +dot(40,70,A)
+   +dot(40,107,B)
+   +(mode==='completo'?
+     label(8,159,'Cin')+dot(40,155,C):'')
+   +(mode==='mux'?
+     wire('M225 200 V165',S)
+     +label(229,206,'S = '+S)
+     +dot(225,200,S):'')
+   +vals.map((v,i)=>
+     wire(`M294 ${94+i*51} H395`,v[1])
+     +dot(395,94+i*51,v[1])
+     +label(323,81+i*51,v[0]+' = '+v[1])
+    ).join('');
+ }
+ return {heading,vals,formula,explanation,svg:frame(g)};
+}
+
+function truth(values,func,active){
+ const cols=values;
+ let rows=[];
+ let count=1<<cols.length;
+
+ for(let i=0;i<count;i++){
+  const bits=Array.from(
+   {length:cols.length},
+   (_,j)=>(i>>(cols.length-j-1))&1
+  );
+  const outputs=func(...bits);
+  rows.push({
+   bits,
+   outputs,
+   isSelected:bits.every((v,j)=>v===active[j])
+  });
+ }
+
+ return `<table class="truth">
+  <thead><tr>
+   ${cols.map(x=>`<th>${x}</th>`).join('')}
+   ${rows[0].outputs.map((_,i)=>`<th>Saída ${i+1}</th>`).join('')}
+  </tr></thead>
+  <tbody>
+   ${rows.map(r=>`<tr class="${r.isSelected?'highlight':''}">
+    ${[...r.bits,...r.outputs].map(v=>`<td>${v}</td>`).join('')}
+   </tr>`).join('')}
+  </tbody>
+ </table>`;
+}
+
+function extras(){
+ return `<div class="time">
+  ${btn(s.paused?'▶ Animar':'Ⅱ Pausar','pause','toggle')}
+  <label class="mini">Velocidade
+   <input data-speed="true" type="range"
+    min=".5" max="2.5" step=".1" value="${s.speed}"/>
+  </label>
+ </div>
+ <div class="note">
+  Os pontinhos representam sinais digitais ativos (nível 1),
+  não elétrons individuais.
+ </div>`;
+}
+
+function inputs(bVisible=true,cVisible=false,selVisible=false){
+ return `<div class="controls">
+  <span class="mini">Toque para alterar:</span>
+  ${btn('A = '+s.a,'a','toggle',s.a===1)}
+  ${bVisible?btn('B = '+s.b,'b','toggle',s.b===1):''}
+  ${cVisible?btn('Cin = '+s.c,'c','toggle',s.c===1):''}
+  ${selVisible?btn('S = '+s.sel,'sel','toggle',s.sel===1):''}
+ </div>`;
+}
+
+function showModule1(){
+ let html=`<div class="kicker">MÓDULO 1</div>
+ <h3>Fundamentos Lógicos e Digitais</h3>
+ <div class="tabs">
+ ${btn('7 portas lógicas','tab1','basicas',s.tab1==='basicas')}
+ ${btn('Portas universais','tab1','universais',s.tab1==='universais')}
+ ${btn('Leis de De Morgan','tab1','morgan',s.tab1==='morgan')}
+ </div>`;
+
+ if(s.tab1==='basicas'){
+  html+=`<p class="muted">Escolha uma porta lógica e veja o sinal percorrer os fios.</p>
+  <div class="tabs">
+   ${gateList.map(g=>btn(g,'gate',g,g===s.gate)).join('')}
+  </div>
+  ${inputs(s.gate!=='NOT')}
+  ${drawBasic()}
+  <div class="panel">
+   <div class="result">
+    ${s.gate==='NOT'
+      ?`NOT ${s.a} = ${calc(s.gate,s.a,s.b)}`
+      :`${s.a} ${s.gate} ${s.b} = ${calc(s.gate,s.a,s.b)}`}
+   </div>
+   <div class="expl">${descr[s.gate]}</div>
+  </div>
+  ${truth(
+    s.gate==='NOT'?['A']:['A','B'],
+    (a,b)=>[calc(s.gate,a,b)],
+    [s.a,s.b]
+   ).replace('Saída 1','Y')}`;
+ }
+ else if(s.tab1==='universais'){
+  const d=universalStages();
+  html+=`<p class="muted">
+   <strong>NAND e NOR são universais:</strong>
+   sozinhas, permitem construir NOT, AND e OR.
+   Escolha uma e acompanhe as portas internas.
+  </p>
+  <div class="tabs">
+   ${btn('Usar só NAND','universal','NAND',s.universal==='NAND')}
+   ${btn('Usar só NOR','universal','NOR',s.universal==='NOR')}
+  </div>
+  <div class="tabs">
+   ${['NOT','AND','OR'].map(t=>
+     btn('Construir '+t,'target',t,s.target===t)
+   ).join('')}
+  </div>
+  ${inputs(s.target!=='NOT')}
+  ${drawUniversal()}
+  <div class="panel">
+   <div class="result">${s.target} = ${d.Y}</div>
+   <div class="expl formula">${d.expr}</div>
+   <div class="expl">
+    ${d.variant==='one'
+      ?'A mesma entrada é conectada às duas entradas da porta.'
+      :d.variant==='two'
+      ?'A saída da primeira porta é ligada às duas entradas da segunda.'
+      :'As duas primeiras portas invertem A e B; a última combina os resultados.'}
+   </div>
+  </div>
+  ${truth(
+    s.target==='NOT'?['A']:['A','B'],
+    (a,b)=>[calc(s.target,a,b)],
+    [s.a,s.b]
+   ).replace('Saída 1','Y')}`;
+ }
+ else{
+  const and=s.law==='AND',A=s.a,B=s.b;
+  const na=1-A,nb=1-B;
+  const lef=and?1-(A&B):1-(A|B);
+  const rig=and?na|nb:na&nb;
+
+  html+=`<p class="muted">
+   De Morgan mostra que inverter uma operação AND ou OR
+   equivale a inverter as entradas e trocar a operação.
+  </p>
+  <div class="tabs">
+   ${btn('¬(A · B) = ¬A + ¬B','law','AND',and)}
+   ${btn('¬(A + B) = ¬A · ¬B','law','OR',!and)}
+  </div>
+  ${inputs()}
+  ${drawMorgan()}
+  <div class="panel">
+   <div class="result">
+    Lado esquerdo = ${lef} · Lado direito = ${rig}
+   </div>
+   <div class="expl">
+    ${lef===rig
+      ?'Os dois caminhos fornecem a mesma saída.'
+      :'Verifique as ligações.'}
+    Aqui, · significa AND, + significa OR e ¬ significa NOT.
+   </div>
+  </div>
+  ${truth(['A','B'],(a,b)=>{
+    const na=1-a,nb=1-b;
+    return [
+      and?1-(a&b):1-(a|b),
+      and?na|nb:na&nb
+    ];
+   },[s.a,s.b])
+   .replace('Saída 1','Esquerda')
+   .replace('Saída 2','Direita')}`;
+ }
+ return html+extras();
+}
+
+function drillValues(){
+ let A=s.a,B=s.b,S=s.sel,n=1-S;
+ let m1=1-(A&n),m2=1-(B&S),ym=1-(m1&m2);
+ let h1=1-(A&B),h2=1-(A&h1),h3=1-(B&h1);
+
+ return s.tab2==='mux'
+ ?{
+  name:'MUX 2:1',
+  gates:[
+   ['NOT',S,0,n],
+   ['NAND',A,n,m1],
+   ['NAND',B,S,m2],
+   ['NAND',m1,m2,ym]
+  ],
+  out:[['Y',ym]],
+  description:'Implementação: inversor de S, duas NAND de seleção e uma NAND final.'
+ }
+ :{
+  name:'Meio somador',
+  gates:[
+   ['NAND',A,B,h1],
+   ['NAND',A,h1,h2],
+   ['NAND',B,h1,h3],
+   ['NAND',h2,h3,1-(h2&h3)],
+   ['NAND',h1,h1,1-h1]
+  ],
+  out:[['Soma',A^B],['Cout',A&B]],
+  description:'Cinco NAND: quatro calculam XOR (Soma), e a quinta produz AND (Carry-out).'
+ };
+}
+
+function drillView(){
+ if(s.tab2!=='mux'&&s.tab2!=='meio')return '';
+
+ const v=drillValues();
+
+ let html=`<div class="panel">
+  <div class="kicker">DESTRINCHAR — ${v.name}</div>
+  <p class="muted">Abra as camadas sem sair do Módulo 2.</p>
+  <div class="tabs">
+   ${btn('1. Bloco','depth','0',s.depth===0)}
+   ${btn('2. Portas internas','depth','1',s.depth===1)}
+   ${btn('3. Transistores CMOS','depth','2',s.depth===2)}
+  </div>`;
+
+ if(s.depth===0){
+  html+=`<div class="expl">
+   ${v.description}
+   Toque em “Portas internas” para abrir o bloco.
+  </div>`;
+ }
+
+ if(s.depth>=1){
+  html+=`<div class="tabs">
+   ${v.gates.map((g,i)=>
+     btn(`${i+1}. ${g[0]}`,'drillGate',i,+s.drillGate===i)
+   ).join('')}
+  </div>`;
+
+  const lines=v.gates.map((g,i)=>
+   `${i+1}. ${g[0]}(${g[1]}, ${g[0]==='NOT'?g[1]:g[2]}) = ${g[3]}`
+  ).join(' · ');
+
+  html+=`<div class="expl formula">${lines}</div>`;
+ }
+
+ if(s.depth===2){
+  const g=v.gates[Math.min(+s.drillGate,v.gates.length-1)];
+  const a=g[1],b=g[2],inv=g[0]==='NOT';
+  const nmos=inv?1:2,pmos=inv?1:2;
+
+  html+=`<div class="result">${g[0]} — saída ${g[3]}</div>
+  <div class="expl">
+   Entradas: ${inv?a:`${a}, ${b}`}.
+   Implementação CMOS estática:
+   ${pmos} PMOS ${inv?'':'em paralelo'} e
+   ${nmos} NMOS ${inv?'':'em série'}.
+   PMOS conduz com 0 na porta; NMOS conduz com 1.
+   ${inv
+     ?'O inversor tem dois transistores.'
+     :'A saída NAND é 0 somente quando ambas as entradas são 1.'}
+  </div>`;
+
+  let y=g[3];
+  let pathPM=inv?!a:!a||!b;
+  let pathNM=inv?!!a:!!a&&!!b;
+
+  html+=`<svg viewBox="0 0 440 225">
+   ${label(14,25,'VDD = 1')}
+   ${wire('M220 32 V45',1)}
+   ${box(164,45,112,60,inv?'PMOS':'PMOS em paralelo',pathPM?1:0,inv?'1 transistor':'2 transistores')}
+   ${wire('M220 105 V114',pathPM?1:0)}
+   ${wire('M220 114 H412',y)}
+   ${label(350,103,'Y = '+y)}
+   ${wire('M220 114 V126',pathNM?1:0)}
+   ${box(164,125,112,52,inv?'NMOS':'NMOS em série',pathNM?1:0,inv?'1 transistor':'2 transistores')}
+   ${wire('M220 177 V200',pathNM?1:0)}
+   ${label(14,208,'GND = 0')}
+  </svg>`;
+ }
+
+ return html+`<div class="expl">
+  Saídas verificadas:
+  ${v.out.map(([n,x])=>`${n}=${x}`).join(' · ')}.
+  Os fios pontilhados indicam nível lógico 1;
+  a vista CMOS é uma representação funcional dos caminhos de condução.
+ </div></div>`;
+}
+
+
+/* LABORATÓRIO ROBÔ — DESTRINCHAR GRÁFICO (MÓDULOS 2 E 3)
+   Colar DENTRO do <script> existente, antes da última chamada render();
+   Não apaga drawComb(), inputs(), truth() nem as funções originais.
+   Necessita das funções e variáveis existentes: s, render, drawComb,
+   inputs, btn, truth e extras.
+*/
+const roboLab = {
+  dois: {},
+  tresAberto: false,
+  tresTipo: 'flip',
+  tresPorta: null,
+  tresNivel: 0,
+  tresA: 0,
+  tresB: 0,
+  d: 1,
+  q: 0,
+  regD: [1,0,1,0],
+  regQ: [0,0,0,0],
+  contador: 0
+};
+
+function roboBit(x) { return Number(x) ? 1 : 0; }
+function roboCor(v) { return v ? '#16a34a' : '#94a3b8'; }
+function roboEsc(txt) { return String(txt).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function roboSvg(inside, h=380) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 ${h}"
+    role="img" aria-label="Circuito lógico interativo"
+    style="display:block;width:100%;height:auto;min-width:640px;background:#f8fbff;border:1px solid #bfd0e2;border-radius:12px">
+    <rect x="0" y="0" width="950" height="${h}" rx="12" fill="#f8fbff"/>
+    ${inside}</svg>`;
+}
+function roboFio(p, v, extra='') {
+  return `<path d="${p}" fill="none" stroke="${roboCor(v)}" stroke-width="4"
+      stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+}
+function roboTexto(x,y,t,sz=17,color='#14273d') {
+  return `<text x="${x}" y="${y}" font-size="${sz}" font-family="system-ui,Arial,sans-serif"
+    fill="${color}">${roboEsc(t)}</text>`;
+}
+function roboPonto(x,y,v) {
+  return `<circle cx="${x}" cy="${y}" r="5.5" fill="${roboCor(v)}"/>`;
+}
+function roboPortaSVG(x,y,nome,valor,tipo,a,b,w=135) {
+  return `<g data-robo="porta" data-nome="${roboEsc(nome)}" data-tipo="${tipo}" data-a="${roboBit(a)}" data-b="${roboBit(b)}"
+    style="cursor:pointer" role="button" aria-label="Abrir porta ${nome}">
+    <rect x="${x}" y="${y}" width="${w}" height="67" rx="15" fill="#eaf3fd"
+      stroke="#325b87" stroke-width="3"/>
+    ${roboTexto(x+16,y+32,nome,18)}
+    ${roboTexto(x+16,y+54,'saída '+valor,13,roboCor(valor))}
+    </g>`;
+}
+function roboCabecalho(nome) {
+  return roboTexto(25,33,nome,22,'#153f70');
+}
+function roboDiagrama2(m) {
+  const a=roboBit(s.a), b=roboBit(s.b), c=roboBit(s.c), sel=roboBit(s.sel);
+  let q=roboCabecalho({meio:'MEIO SOMADOR',completo:'SOMADOR COMPLETO',mux:'MULTIPLEXADOR 2:1',decoder:'DECODIFICADOR 2→4'}[m]||m);
+  if(m==='meio') {
+    const soma=a^b, cout=a&b;
+    q+=roboTexto(25,125,'A = '+a)+roboTexto(25,254,'B = '+b);
+    q+=roboFio('M100 120 H245 V103 H355',a)+roboFio('M100 250 H215 V144 H355',b);
+    q+=roboFio('M245 120 V238 H355',a)+roboFio('M215 250 V279 H355',b);
+    q+=roboPonto(245,120,a)+roboPonto(215,250,b);
+    q+=roboPortaSVG(355,85,'XOR',soma,'XOR',a,b);
+    q+=roboPortaSVG(355,220,'AND',cout,'AND',a,b);
+    q+=roboFio('M490 118 H760',soma)+roboFio('M490 253 H760',cout);
+    q+=roboTexto(770,124,'SOMA = '+soma,20)+roboTexto(770,260,'COUT = '+cout,20);
+  } else if(m==='mux') {
+    const ns=1-sel, p=a&ns, r=b&sel, y=p|r;
+    q+=roboTexto(20,95,'A = '+a)+roboTexto(20,238,'B = '+b)+roboTexto(20,347,'S = '+sel);
+    q+=roboFio('M85 89 H405 V108 H445',a);
+    q+=roboFio('M85 232 H445',b);
+    q+=roboFio('M85 339 H206',sel);
+    q+=roboPortaSVG(207,306,'NOT',ns,'NOT',sel,0,112);
+    q+=roboFio('M319 339 H375 V146 H445',ns);
+    q+=roboFio('M160 339 V269 H445',sel)+roboPonto(160,339,sel);
+    q+=roboPortaSVG(445,98,'AND A',p,'AND',a,ns,128);
+    q+=roboPortaSVG(445,216,'AND B',r,'AND',b,sel,128);
+    q+=roboFio('M573 131 H677 V170 H705',p);
+    q+=roboFio('M573 249 H677 V209 H705',r);
+    q+=roboPortaSVG(705,156,'OR',y,'OR',p,r,110);
+    q+=roboFio('M815 189 H862',y)+roboTexto(865,195,'Y = '+y,19);
+  } else if(m==='completo') {
+    const x=a^b, c1=a&b, soma=x^c, c2=x&c, cout=c1|c2;
+    q+=roboTexto(15,90,'A = '+a)+roboTexto(15,162,'B = '+b)+roboTexto(15,318,'Cin = '+c);
+    q+=roboFio('M85 85 H135 V90 H172',a)+roboFio('M85 155 H120 V131 H172',b);
+    q+=roboFio('M135 85 V228 H172',a)+roboFio('M120 155 V270 H172',b);
+    q+=roboPonto(135,85,a)+roboPonto(120,155,b);
+    q+=roboPortaSVG(172,78,'XOR 1',x,'XOR',a,b,120);
+    q+=roboPortaSVG(172,208,'AND 1',c1,'AND',a,b,120);
+    q+=roboFio('M292 111 H335 V82 H382',x)+roboFio('M335 111 V235 H382',x)+roboPonto(335,111,x);
+    q+=roboFio('M85 310 H355 V123 H382',c)+roboFio('M355 310 V278 H382',c)+roboPonto(355,310,c);
+    q+=roboPortaSVG(382,70,'XOR 2',soma,'XOR',x,c,125);
+    q+=roboPortaSVG(382,218,'AND 2',c2,'AND',x,c,125);
+    q+=roboFio('M507 103 H736',soma)+roboTexto(746,109,'SOMA = '+soma,18);
+    q+=roboFio('M292 241 H320 V300 H580 V281 H640',c1)+roboFio('M507 251 H600 V305 H640',c2);
+    q+=roboPortaSVG(640,264,'OR',cout,'OR',c1,c2,120);
+    q+=roboFio('M760 297 H804',cout)+roboTexto(811,303,'COUT = '+cout,17);
+  } else if(m==='decoder') {
+    const n=(a<<1)|b;
+    q+=roboTexto(20,98,'A1 = '+a)+roboTexto(20,175,'A0 = '+b);
+    q+=roboFio('M98 94 H160',a)+roboFio('M98 170 H160',b);
+    q+=roboPortaSVG(160,59,'NOT A1',1-a,'NOT',a,0,125);
+    q+=roboPortaSVG(160,139,'NOT A0',1-b,'NOT',b,0,125);
+    const outs=[[1-a,1-b],[1-a,b],[a,1-b],[a,b]];
+    for(let i=0;i<4;i++) {
+      const y=70+i*78, p=outs[i][0],r=outs[i][1],v=p&r;
+      q+=roboTexto(327,y+17,`${i<2?'¬A1':'A1'} = ${p}`,15);
+      q+=roboTexto(327,y+47,`${i%2===0?'¬A0':'A0'} = ${r}`,15);
+      q+=roboFio(`M465 ${y+12} H545`,p)+roboFio(`M465 ${y+42} H545`,r);
+      q+=roboPortaSVG(545,y-7,'AND '+i,v,'AND',p,r,145);
+      q+=roboFio(`M690 ${y+26} H770`,v)+roboTexto(783,y+32,'Y'+i+' = '+v,18);
+    }
+  }
+  q+=roboTexto(24,415,'Toque numa porta para abrir sua construção interna.',15,'#49637c');
+  return roboSvg(q,440);
+}
+
+function roboDiagramaPorta(tipo,a,b){
+  a=roboBit(a); b=roboBit(b);
+  const v={NOT:1-a,AND:a&b,OR:a|b,XOR:a^b,NAND:1-(a&b),NOR:1-(a|b)}[tipo];
+  let q=roboCabecalho('POR DENTRO DA PORTA '+tipo);
+  q+=roboTexto(24,88,'A = '+a)+roboTexto(24,125,'B = '+b);
+  if(tipo==='AND'||tipo==='OR') {
+    const intermediario=tipo==='AND' ? 1-(a&b) : 1-(a|b);
+    const primeiro=tipo==='AND'?'NAND':'NOR';
+    q+=roboFio('M105 83 H260',a)+roboFio('M105 121 H260',b);
+    q+=roboPortaSVG(260,74,primeiro,intermediario,primeiro,a,b,165);
+    q+=roboFio('M425 107 H550',intermediario);
+    q+=roboPortaSVG(550,74,'NOT',v,'NOT',intermediario,0,130);
+    q+=roboFio('M680 107 H755',v)+roboTexto(766,113,'Y = '+v,20);
+  } else if(tipo==='XOR') {
+   
+const n1=1-(a&b);
+const n2=1-(a&n1);
+const n3=1-(b&n1);
+const n4=1-(n2&n3);
+
+// Entradas A e B
+q+=roboTexto(20,45,'A = '+a,18);
+q+=roboTexto(20,305,'B = '+b,18);
+
+// Entrada A para NAND 1 e NAND 2
+q+=roboFio('M90 40 H165 V80 H200',a);
+q+=roboFio('M165 40 H410 V80 H450',a);
+
+// Entrada B para NAND 1 e NAND 3
+q+=roboFio('M90 300 H175 V107 H200',b);
+q+=roboFio('M175 300 H420 V222 H450',b);
+
+// NAND 1 alimenta NAND 2 e NAND 3
+q+=roboFio('M345 93 H390 V107 H450',n1);
+q+=roboFio('M390 107 V249 H450',n1);
+
+// NAND 2 alimenta NAND 4
+q+=roboFio('M595 93 H640 V155 H698',n2);
+
+// NAND 3 alimenta NAND 4
+q+=roboFio('M595 235 H665 V182 H698',n3);
+
+// Saída final
+q+=roboFio('M843 168 H905',n4);
+
+// Pontos de ramificação
+q+=roboPonto(165,40,a);
+q+=roboPonto(175,300,b);
+q+=roboPonto(390,107,n1);
+
+// Quatro portas NAND
+q+=roboPortaSVG(200,60,'NAND 1',n1,'NAND',a,b,145);
+q+=roboPortaSVG(450,60,'NAND 2',n2,'NAND',a,n1,145);
+q+=roboPortaSVG(450,202,'NAND 3',n3,'NAND',b,n1,145);
+q+=roboPortaSVG(698,135,'NAND 4',n4,'NAND',n2,n3,145);
+
+// Resultado da XOR
+q+=roboTexto(850,153,'SOMA = '+n4,17);
+
+  } else {
+    q+=roboPortaSVG(355,140,tipo,v,tipo,a,b,155);
+    q+=roboFio('M110 157 H355',a);
+    if(tipo!=='NOT')q+=roboFio('M110 186 H355',b);
+    q+=roboFio('M510 172 H748',v)+roboTexto(755,177,'Y = '+v,22);
+  }
+  q+=roboTexto(24,343,'Toque numa porta para ver o circuito CMOS de transistores.',15,'#49637c');
+  return roboSvg(q,365);
+}
+
+function roboDiagramaTransistor(tipo,a,b){
+  a=roboBit(a); b=roboBit(b);
+  const p=(x,y,txt,bit)=>`<g><rect x="${x}" y="${y}" width="103" height="48" rx="8" fill="#e7f0fd" stroke="#305785" stroke-width="2"/>
+    ${roboTexto(x+8,y+20,txt,15)}${roboTexto(x+8,y+39,'porta '+bit,12,roboCor(bit))}</g>`;
+  let q=roboCabecalho('TRANSISTORES CMOS — '+tipo);
+  q+=roboTexto(22,64,'O controle dos transistores depende de A e B.',16);
+  q+=roboTexto(80,102,'VDD (1)',17)+roboTexto(80,330,'GND (0)',17);
+  if(tipo==='NOT') {
+    q+=roboFio('M340 90 V119',1)+p(290,119,'PMOS',a);
+    q+=roboFio('M340 167 V221',1-a)+p(290,221,'NMOS',a);
+    q+=roboFio('M340 269 V307',0);
+    q+=roboFio('M340 195 H650',1-a)+roboTexto(660,200,'Y = '+(1-a),21);
+    q+=roboTexto(425,140,'PMOS conduz com A=0',15);
+    q+=roboTexto(425,242,'NMOS conduz com A=1',15);
+  } else if(tipo==='NAND') {
+    const y=1-(a&b);
+    q+=roboFio('M330 90 H520',1);
+    q+=roboFio('M330 90 V116',1)+roboFio('M520 90 V116',1);
+    q+=p(280,116,'PMOS A',a)+p(470,116,'PMOS B',b);
+    q+=roboFio('M330 164 V190 H520 V164',y);
+    q+=roboFio('M420 190 H696',y)+roboTexto(703,196,'Y = '+y,21);
+    q+=roboFio('M420 190 V211',y)+p(370,211,'NMOS A',a);
+    q+=roboFio('M420 259 V270',a)+p(370,270,'NMOS B',b);
+    q+=roboFio('M420 318 V347',0);
+    q+=roboTexto(20,378,'PMOS em paralelo; NMOS em série.',15);
+  } else if(tipo==='NOR') {
+    const y=1-(a|b);
+    q+=roboFio('M420 90 V110',1)+p(370,110,'PMOS A',a);
+    q+=roboFio('M420 158 V169',1-a)+p(370,169,'PMOS B',b);
+    q+=roboFio('M420 217 H700',y)+roboTexto(705,223,'Y = '+y,20);
+    q+=roboFio('M420 217 H295 V247',y)+roboFio('M420 217 H555 V247',y);
+    q+=p(245,247,'NMOS A',a)+p(505,247,'NMOS B',b);
+    q+=roboFio('M295 295 V330 H555 V295',0);
+    q+=roboTexto(20,379,'PMOS em série; NMOS em paralelo.',15);
+  } else {
+    q+=roboTexto(165,155,'Abra a porta NAND ou NOT do nível anterior.',20);
+  }
+  return roboSvg(q,400);
+}
+
+/* Recalcula os sinais das portas a partir dos bits atuais,
+   inclusive enquanto o circuito interno está aberto. */
+function roboEntradasPortaAtual(m,nome){
+  const a=roboBit(s.a),b=roboBit(s.b),c=roboBit(s.c),sel=roboBit(s.sel);
+  if(m==='meio')return {a,b};
+  if(m==='mux'){
+    const inv=1-sel,p=a&inv,r=b&sel;
+    if(nome==='NOT')return {a:sel,b:0};
+    if(nome==='AND A')return {a,b:inv};
+    if(nome==='AND B')return {a:b,b:sel};
+    if(nome==='OR')return {a:p,b:r};
+    return {a:b,b:sel};
+  }
+  if(m==='completo'){
+    const x=a^b, c1=a&b, c2=x&c;
+    if(nome==='XOR 2'||nome==='AND 2')return {a:x,b:c};
+    if(nome==='OR')return {a:c1,b:c2};
+    return {a,b};
+  }
+  if(m==='decoder'){
+    if(nome==='NOT A1')return {a,b:0};
+    if(nome==='NOT A0')return {a:b,b:0};
+    const i=Number((nome.match(/AND (\d)/)||[])[1]||0);
+    return {a:i<2?1-a:a,b:i%2===0?1-b:b};
+  }
+  return {a,b};
+}
+function roboEntradasSubAtual(pai,sub,a,b){
+  if(pai==='AND'||pai==='OR'){
+    if(sub==='NOT')return {a:pai==='AND'?1-(a&b):1-(a|b),b:0};
+    return {a,b};
+  }
+  if(pai==='XOR'){
+    const n1=1-(a&b),n2=1-(a&n1),n3=1-(b&n1);
+    if(sub==='NAND 1')return {a,b};
+    if(sub==='NAND 2')return {a,b:n1};
+    if(sub==='NAND 3')return {a:b,b:n1};
+    if(sub==='NAND 4')return {a:n2,b:n3};
+  }
+  return {a,b};
+}
+
+function roboBotoes2(m){
+  const st=roboLab.dois[m]||(roboLab.dois[m]={nivel:0});
+  let barra=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0">`;
+  if(st.nivel===0) barra+=`<button type="button" data-robo="abrir2" style="padding:10px 18px;cursor:pointer">Destrinchar circuito</button>`;
+  else barra+=`<button type="button" data-robo="voltar2" style="padding:10px 18px;cursor:pointer">← Voltar um nível</button>
+    <button type="button" data-robo="fechar2" style="padding:10px 18px;cursor:pointer">Circuito completo</button>`;
+  return barra+'</div>';
+}
+function roboVisao2(m,svgOriginal){
+  const st=roboLab.dois[m]||(roboLab.dois[m]={nivel:0});
+  let svg=svgOriginal;
+  if(st.nivel===1)svg=roboDiagrama2(m);
+  if(st.nivel===2){
+    const x=roboEntradasPortaAtual(m,st.paiNome);
+    svg=roboDiagramaPorta(st.paiTipo,x.a,x.b);
+  }
+  if(st.nivel===3){
+    const pai=roboEntradasPortaAtual(m,st.paiNome);
+    const x=roboEntradasSubAtual(st.paiTipo,st.subNome,pai.a,pai.b);
+    svg=roboDiagramaTransistor(st.tipo,x.a,x.b);
+  }
+  return roboBotoes2(m)+`<div style="overflow-x:auto;max-width:100%">${svg}</div>`;
+}
+
+/* Módulo 2: mantém as abas, entradas, tabelas e fórmulas do seu arquivo.
+   Substitui só a visualização/zoom pelo Destrinchar gráfico. */
+showModule2=function(){
+  const d=drawComb();
+  let html=`<div class="kicker">MÓDULO 2</div>
+  <h3>Circuitos Combinacionais</h3>
+  <p class="muted">Selecione o circuito e abra seus componentes internos.</p>
+  <div class="tabs">
+   ${btn('Meio somador','tab2','meio',s.tab2==='meio')}
+   ${btn('Somador completo','tab2','completo',s.tab2==='completo')}
+   ${btn('MUX 2:1','tab2','mux',s.tab2==='mux')}
+   ${btn('Decodificador','tab2','decoder',s.tab2==='decoder')}
+  </div>
+  <div class="pill">${d.heading}</div>
+  ${inputs(true,s.tab2==='completo',s.tab2==='mux')}
+  ${roboVisao2(s.tab2,d.svg)}
+  <div class="panel"><div class="result formula">${d.formula}</div>
+  <div class="expl">${d.explanation}</div></div>`;
+  const m=s.tab2;
+  if(m==='meio')html+=truth(['A','B'],(a,b)=>[a^b,a&b],[s.a,s.b])
+    .replace('Saída 1','Soma').replace('Saída 2','Cout');
+  if(m==='completo')html+=truth(['A','B','Cin'],(a,b,c)=>[a^b^c,(a&b)|(c&(a^b))],[s.a,s.b,s.c])
+    .replace('Saída 1','Soma').replace('Saída 2','Cout');
+  if(m==='mux')html+=truth(['S','A','B'],(z,a,b)=>[z?b:a],[s.sel,s.a,s.b])
+    .replace('Saída 1','Y');
+  if(m==='decoder')html+=truth(['A1','A0'],(a,b)=>[0,1,2,3].map(i=>+(((a<<1)|b)===i)),[s.a,s.b])
+    .replace('Saída 1','Y0').replace('Saída 2','Y1').replace('Saída 3','Y2').replace('Saída 4','Y3');
+  return html+extras();
+};
+
+function roboVisao3(){
+  const st=roboLab;
+  let nav=`<div style="display:flex;flex-wrap:wrap;gap:7px;margin:10px 0">`;
+  for(const [key,title] of [['flip','Flip-flop D'],['reg','Registrador 4 bits'],['count','Contador 4 bits']]) {
+    nav+=`<button type="button" data-robo="tipo3" data-tipo="${key}"
+      style="padding:9px;cursor:pointer;${st.tresTipo===key?'outline:3px solid #2972ae':''}">${title}</button>`;
+  }
+  nav+='</div>';
+  let q=roboCabecalho('MÓDULO 3 — '+(st.tresTipo==='flip'?'FLIP-FLOP D':st.tresTipo==='reg'?'REGISTRADOR':'CONTADOR'));
+  let controles='';
+  if(st.tresPorta){
+    return `<div data-robo-context="3">`+nav+`<button type="button" data-robo="porta3voltar">← Voltar um nível</button>`+
+      (st.tresNivel===2?roboDiagramaTransistor(st.tresPorta,st.tresA,st.tresB):roboDiagramaPorta(st.tresPorta,st.tresA,st.tresB))+`</div>`;
+  }
+  if(st.tresTipo==='flip'){
+    const d=st.d, nq=st.q;
+    controles=`<button type="button" data-robo="mudarD">Alterar D (${d})</button>
+       <button type="button" data-robo="clock3">Pulso de clock</button>`;
+    q+=roboTexto(20,148,'D = '+d)+roboFio('M94 142 H238',d);
+    q+=roboPortaSVG(238,103,'Latch mestre',d,'NAND',d,1,175);
+    q+=roboFio('M413 136 H492',d);
+    q+=roboPortaSVG(492,103,'Latch escravo',nq,'NAND',nq,1,175);
+    q+=roboFio('M667 136 H805',nq)+roboTexto(818,143,'Q = '+nq,20);
+    q+=roboTexto(20,267,'CLK',19)+roboFio('M91 262 H355 V169',1)+roboFio('M355 262 H610 V169',1);
+    q+=roboTexto(130,322,'Clock controla a transferência do dado entre os latches.',16);
+  } else if(st.tresTipo==='reg'){
+    controles=`<button type="button" data-robo="alterarReg">Alterar entradas D</button>
+       <button type="button" data-robo="clock3">Pulso de clock</button>`;
+    for(let i=0;i<4;i++){
+      const y=65+i*72, d=st.regD[i], v=st.regQ[i];
+      q+=roboTexto(20,y+40,'D'+i+' = '+d,15)+roboFio(`M105 ${y+35} H300`,d);
+      q+=roboPortaSVG(300,y,'FF '+i,v,'NAND',d,1,155);
+      q+=roboFio(`M455 ${y+34} H720`,v)+roboTexto(735,y+40,'Q'+i+' = '+v,17);
+    }
+    q+=roboTexto(20,367,'Cada célula armazena 1 bit na borda ativa do clock.',15);
+  } else {
+    controles='<button type="button" data-robo="clock3">Pulso de clock</button>';
+    const bits=[0,1,2,3].map(i=>(st.contador>>i)&1);
+    for(let i=0;i<4;i++){
+      const x=85+i*210, bit=bits[i];
+      q+=roboPortaSVG(x,138,'FF '+i,bit,'NAND',bit,1,130);
+      q+=roboTexto(x+28,230,'Q'+i+' = '+bit,18);
+      if(i<3)q+=roboFio(`M${x+130} 172 H${x+210}`,bit);
+    }
+    q+=roboTexto(30,308,'Estado = '+st.contador+'  (binário '+bits.slice().reverse().join('')+')',22);
+    q+=roboTexto(30,353,'Os bits avançam em sequência a cada pulso.',16);
+  }
+  return `<div data-robo-context="3">`+nav+`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${controles}</div>`+
+    `<div style="overflow-x:auto">${roboSvg(q,390)}</div></div>`;
+}
+
+/* Módulo 3: conserva seu módulo original e oferece um desenho interno
+   interativo no lugar do primeiro SVG quando se clica Destrinchar.
+   Os botões de clock desta visão são uma simulação didática separada. */
+if(typeof showModule3==='function'){
+  const roboModulo3Original=showModule3;
+  showModule3=function(){
+    const html=roboModulo3Original();
+    const barra=`<div style="margin:12px 0"><button type="button" data-robo="toggle3"
+      style="padding:10px 17px;cursor:pointer">${roboLab.tresAberto?'Fechar Destrinchar':'Destrinchar circuito — Módulo 3'}</button></div>`;
+    const marca=/<svg\b[^>]*>[\s\S]*?<\/svg>/i;
+    if(!roboLab.tresAberto){
+      return marca.test(html)?html.replace(marca, x=>barra+x):html+barra;
+    }
+    return marca.test(html)?html.replace(marca,()=>barra+roboVisao3()):html+barra+roboVisao3();
+  };
+}
+
+/* Um único ouvinte de cliques para navegar em todas as camadas. */
+document.addEventListener('click', function(e){
+  const alvo=e.target.closest('[data-robo]');
+  if(!alvo)return;
+  const acao=alvo.getAttribute('data-robo');
+  const m=s.tab2;
+  const st=roboLab.dois[m]||(roboLab.dois[m]={nivel:0});
+  if(acao==='abrir2') st.nivel=1;
+  else if(acao==='fechar2') st.nivel=0;
+  else if(acao==='voltar2') st.nivel=Math.max(1,st.nivel-1);
+  else if(acao==='porta') {
+    if(alvo.closest('[data-robo-context="3"]')) {
+      roboLab.tresPorta=alvo.dataset.tipo;
+      roboLab.tresA=roboBit(alvo.dataset.a);
+      roboLab.tresB=roboBit(alvo.dataset.b);
+      roboLab.tresNivel=Math.min(2,roboLab.tresNivel+1);
+    } else {
+      if(st.nivel===1){
+        st.paiTipo=alvo.dataset.tipo;
+        st.paiNome=alvo.dataset.nome;
+        st.nivel=2;
+      } else if(st.nivel===2){
+        const tipo=alvo.dataset.tipo;
+        if(['NOT','NAND','NOR'].includes(tipo)){
+          st.tipo=tipo;
+          st.subNome=alvo.dataset.nome;
+          st.nivel=3;
+        }
+      }
+    }
+  }
+  else if(acao==='toggle3'){roboLab.tresAberto=!roboLab.tresAberto;roboLab.tresPorta=null;roboLab.tresNivel=0;}
+  else if(acao==='tipo3'){roboLab.tresTipo=alvo.dataset.tipo;roboLab.tresPorta=null;roboLab.tresNivel=0;}
+  else if(acao==='mudarD')roboLab.d^=1;
+  else if(acao==='alterarReg')roboLab.regD=roboLab.regD.map(v=>v^1);
+  else if(acao==='clock3'){
+    if(roboLab.tresTipo==='flip')roboLab.q=roboLab.d;
+    else if(roboLab.tresTipo==='reg')roboLab.regQ=[...roboLab.regD];
+    else roboLab.contador=(roboLab.contador+1)%16;
+  }
+  else if(acao==='porta3voltar'){
+    roboLab.tresNivel=Math.max(0,roboLab.tresNivel-1);
+    if(roboLab.tresNivel===0)roboLab.tresPorta=null;
+  }
+  else return;
+  e.preventDefault();
+  render();
+});
+
+
+function seqInfo(name,description){
+ return `<div class="kicker">
+ MÓDULO 3 — CIRCUITOS SEQUENCIAIS
+ </div>
+ <h3>Circuitos com memória</h3>
+ <p class="muted">
+ Diferentemente dos circuitos combinacionais,
+ o resultado também depende do estado armazenado anteriormente.
+ </p>
+ <div class="tabs">
+ ${btn('Latch SR','tab3','sr',s.tab3==='sr')}
+ ${btn('Latch D','tab3','latch',s.tab3==='latch')}
+ ${btn('Flip-flop D','tab3','flip',s.tab3==='flip')}
+ ${btn('Registrador 4 bits','tab3','reg',s.tab3==='reg')}
+ ${btn('Contador 2 bits','tab3','count',s.tab3==='count')}
+ </div>
+ <div class="pill">${name}</div>
+ <div class="expl">${description}</div>`;
+}
+
+function status(v){
+ return v===null?'?':String(v);
+}
+
+function seqOutputBox(title,value,text){
+ return `<div class="panel">
+ <div class="result">${title} = ${status(value)}</div>
+ <div class="expl">${text}</div>
+ </div>`;
+}
+
+function seqSr(){
+ const invalid=s.srS===1&&s.srR===1;
+ const qv=invalid?0:s.srQ;
+ const qbar=invalid?0:(qv===null?null:1-qv);
+ const qq=status(qv),qb=status(qbar);
+
+ let g=wire('M35 61 H146',s.srR)
+      +wire('M35 159 H146',s.srS);
+
+ g+=box(146,43,89,57,'NOR superior',qv,'R, Q̅')
+   +box(146,144,89,57,'NOR inferior',qbar,'S, Q');
+
+ g+=wire('M235 73 H310 V214 H107 V187 H146',qv)
+   +wire('M235 174 H285 V122 H93 V83 H146',qbar);
+
+ g+=label(9,65,'R')+label(9,163,'S')
+   +dot(35,61,s.srR)+dot(35,159,s.srS);
+
+ g+=dot(248,73,qv)+label(242,55,'Q='+qq)
+   +dot(248,174,qbar)+label(242,161,'Q̅='+qb);
+
+ const message=invalid
+  ?'Condição proibida: as duas saídas físicas das NOR ficam em 0. Ao liberar simultaneamente S e R, o estado final pode ser indeterminado.'
+  :qv===null
+  ?'Estado indeterminado. Aplique S=1 ou R=1 para definir o bit novamente.'
+  :s.srS
+  ?'S=1 força Q=1: SET.'
+  :s.srR
+  ?'R=1 força Q=0: RESET.'
+  :'S=R=0: as portas realimentadas conservam o último valor.';
+
+ return seqInfo(
+  'Latch SR com duas NOR',
+  'Memória de 1 bit com duas portas NOR e realimentação cruzada. S e R são entradas ativas em nível alto.'
+ )+
+ `<div class="controls">
+ ${btn('S = '+s.srS,'srS','toggle',!!s.srS)}
+ ${btn('R = '+s.srR,'srR','toggle',!!s.srR)}
+ ${btn('Reiniciar estado','srReset','reset')}
+ </div>
+ ${frame(g)}
+ ${seqOutputBox('Q',qv,'Q̅ = '+qb+'. '+message)}
+ <table class="truth">
+ <tr><th>S</th><th>R</th><th>Ação</th></tr>
+ <tr><td>0</td><td>0</td><td>Mantém</td></tr>
+ <tr><td>1</td><td>0</td><td>Set (Q=1)</td></tr>
+ <tr><td>0</td><td>1</td><td>Reset (Q=0)</td></tr>
+ <tr><td>1</td><td>1</td><td>Proibido</td></tr>
+ </table>`;
+}
+
+function seqLatch(){
+ const d=s.dlD,e=s.dlE;
+ const sg=d&e,rg=(1-d)&e,qv=s.dlQ;
+
+ let g=wire('M35 55 H120',d)
+      +wire('M35 194 H102 V88 H120',e)
+      +wire('M102 194 V167 H120',e);
+
+ g+=box(120,43,105,62,'AND',sg,'S = D · EN')
+   +box(120,130,105,62,'AND',rg,'R = ¬D · EN');
+
+ g+=wire('M225 74 H285 V94 H303',sg)
+   +wire('M225 161 H285 V145 H303',rg)
+   +box(303,83,108,80,'Latch SR',qv,'Guarda 1 bit');
+
+ g+=label(10,59,'D')+dot(35,55,d)
+   +label(7,198,'EN')+dot(35,194,e)
+   +label(238,191,'¬D = '+(1-d));
+
+ return seqInfo(
+  'Latch D sensível ao nível',
+  'Quando EN=1, o latch fica transparente: Q acompanha D. Quando EN=0, Q mantém o valor anterior.'
+ )+
+ `<div class="controls">
+ ${btn('D = '+d,'dlD','toggle',!!d)}
+ ${btn('EN = '+e,'dlE','toggle',!!e)}
+ </div>
+ ${frame(g)}
+ ${seqOutputBox(
+  'Q',qv,
+  e?'EN=1: a memória acompanha D imediatamente.':'EN=0: a memória permanece travada, mesmo que D mude.'
+ )}
+ <table class="truth">
+ <tr><th>EN</th><th>D</th><th>Próximo Q</th></tr>
+ <tr><td>0</td><td>0 ou 1</td><td>Mantém Q</td></tr>
+ <tr><td>1</td><td>0</td><td>0</td></tr>
+ <tr><td>1</td><td>1</td><td>1</td></tr>
+ </table>
+ <p class="note">
+ Implementação conceitual: S = EN · D e R = EN · ¬D,
+ alimentando um latch SR.
+ Não é um flip-flop acionado por borda.
+ </p>`;
+}
+function showModule3(){
+ let html=s.tab3==='sr'?seqSr():
+          s.tab3==='latch'?seqLatch():
+          s.tab3==='flip'?seqFlip():
+          s.tab3==='reg'?seqRegister():
+          seqCounter();
+ return html+extras();
+}
+  
+function render(){
+ const side=q('#robo-side');
+ const main=q('#robo-main');
+
+ side.innerHTML=names.map((name,i)=>`
+  <button type="button"
+   class="nav ${s.module===i?'selected':''}"
+   data-action="module"
+   data-value="${i}">
+   <span class="num">${String(i+1).padStart(2,'0')}</span>
+   ${name}
+   <small>${i<3?'Experiência interativa':'Em desenvolvimento'}</small>
+  </button>
+ `).join('');
+
+ if(s.module===0){
+  main.innerHTML=showModule1();
+ }
+ else if(s.module===1){
+  main.innerHTML=showModule2();
+ }
+ else if(s.module===2){
+  main.innerHTML=showModule3();
+ }
+ else{
+  main.innerHTML=`
+   <div class="kicker">MÓDULO ${s.module+1}</div>
+   <h3>${names[s.module]}</h3>
+   <div class="panel">
+    <div class="pill">Em desenvolvimento</div>
+    <p class="expl">
+     Este módulo já está previsto na estrutura
+     do Laboratório Robô.
+     As experiências serão implementadas
+     nas próximas etapas.
+    </p>
+   </div>`;
+ }
+}
+
+function updateSR(){
+ if(s.srS===1&&s.srR===1){
+  s.srInvalid=true;
+  s.srQ=0;
+ }
+ else if(s.srS===1){
+  s.srQ=1;
+  s.srInvalid=false;
+ }
+ else if(s.srR===1){
+  s.srQ=0;
+  s.srInvalid=false;
+ }
+ else if(s.srInvalid){
+  s.srQ=null;
+  s.srInvalid=false;
+ }
+}
+
+function updateLatch(){
+ if(s.dlE===1){
+  s.dlQ=s.dlD;
+ }
+}
+
+function clockRise(){
+ s.ffQ=s.ffD;
+ s.ffEdges++;
+}
+
+function handle(action,value){
+ switch(action){
+  case 'module':
+   s.module=Number(value);
+   break;
+
+  case 'tab1':
+   s.tab1=value;
+   break;
+
+  case 'tab2':
+   s.tab2=value;
+   s.depth=0;
+   s.drillGate=0;
+   break;
+
+  case 'tab3':
+   s.tab3=value;
+   break;
+
+  case 'gate':
+   s.gate=value;
+   break;
+
+  case 'universal':
+   s.universal=value;
+   break;
+
+  case 'target':
+   s.target=value;
+   break;
+
+  case 'law':
+   s.law=value;
+   break;
+
+  case 'depth':
+   s.depth=Number(value);
+   break;
+
+  case 'drillGate':
+   s.drillGate=Number(value);
+   break;
+
+  case 'a':
+   s.a=1-s.a;
+   break;
+
+  case 'b':
+   s.b=1-s.b;
+   break;
+
+  case 'c':
+   s.c=1-s.c;
+   break;
+
+  case 'sel':
+   s.sel=1-s.sel;
+   break;
+
+  case 'pause':
+   s.paused=!s.paused;
+   break;
+
+  case 'srS':
+   s.srS=1-s.srS;
+   updateSR();
+   break;
+
+  case 'srR':
+   s.srR=1-s.srR;
+   updateSR();
+   break;
+
+  case 'srReset':
+   s.srS=0;
+   s.srR=0;
+   s.srQ=0;
+   s.srInvalid=false;
+   break;
+
+  case 'dlD':
+   s.dlD=1-s.dlD;
+   updateLatch();
+   break;
+
+  case 'dlE':
+   s.dlE=1-s.dlE;
+   updateLatch();
+   break;
+
+  case 'ffD':
+   s.ffD=1-s.ffD;
+   break;
+
+  case 'ffClock':
+   if(s.ffClock===0){
+    s.ffClock=1;
+    clockRise();
+   }
+   else{
+    s.ffClock=0;
+   }
+   break;
+
+  case 'ffPulse':
+   s.ffClock=0;
+   clockRise();
+   break;
+
+  case 'regBit':
+   const index=Number(value);
+   s.regD[index]=1-s.regD[index];
+   break;
+
+  case 'regPulse':
+   s.regQ=[...s.regD];
+   s.regLoads++;
+   break;
+
+  case 'regReset':
+   s.regQ=[0,0,0,0];
+   break;
+
+  case 'counterPulse':
+   s.counter=(s.counter+1)%4;
+   s.counterPulses++;
+   break;
+
+  case 'counterReset':
+   s.counter=0;
+   s.counterPulses=0;
+   break;
+
+  default:
+   return;
+ }
+
+ render();
+}
+
+app.addEventListener('click',function(event){
+ const button=event.target.closest('[data-action]');
+
+ if(!button||!app.contains(button)){
+  return;
+ }
+
+ handle(
+  button.dataset.action,
+  button.dataset.value
+ );
+});
+
+app.addEventListener('input',function(event){
+ if(event.target.matches('[data-speed]')){
+  s.speed=Number(event.target.value);
+
+  app.querySelectorAll('.pulse').forEach(path=>{
+   path.style.animationDuration=(1/s.speed).toFixed(2)+'s';
+  });
+ }
+});
+
+render();
+
+})();
+</script>
+</body>
+</html>
