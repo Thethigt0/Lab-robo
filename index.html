@@ -508,13 +508,15 @@ function extras(){
  </div>`;
 }
 
-function inputs(bVisible=true,cVisible=false,selVisible=false){
+function inputs(bVisible=true,cVisible=false,selVisible=false,decoderMode=false){
  return `<div class="controls">
   <span class="mini">Toque para alterar:</span>
-  ${btn('A = '+s.a,'a','toggle',s.a===1)}
-  ${bVisible?btn('B = '+s.b,'b','toggle',s.b===1):''}
-  ${cVisible?btn('Cin = '+s.c,'c','toggle',s.c===1):''}
-  ${selVisible?btn('S = '+s.sel,'sel','toggle',s.sel===1):''}
+  ${decoderMode
+   ? btn('A1 = '+s.a,'decA1','toggle',s.a===1)+btn('A0 = '+s.b,'decA0','toggle',s.b===1)
+   : btn('A = '+s.a,'a','toggle',s.a===1)
+    +(bVisible?btn('B = '+s.b,'b','toggle',s.b===1):'')
+    +(cVisible?btn('Cin = '+s.c,'c','toggle',s.c===1):'')
+    +(selVisible?btn('S = '+s.sel,'sel','toggle',s.sel===1):'')}
  </div>`;
 }
 
@@ -1137,7 +1139,7 @@ showModule2=function(){
    ${btn('Decodificador','tab2','decoder',s.tab2==='decoder')}
   </div>
   <div class="pill">${d.heading}</div>
-  ${inputs(true,s.tab2==='completo',s.tab2==='mux')}
+  ${inputs(true,s.tab2==='completo',s.tab2==='mux',s.tab2==='decoder')}
   ${roboVisao2(s.tab2,d.svg)}
   <div class="panel"><div class="result formula">${d.formula}</div>
   <div class="expl">${d.explanation}</div></div>`;
@@ -1534,10 +1536,12 @@ function handle(action,value){
    break;
 
   case 'a':
+  case 'decA1':
    s.a=1-s.a;
    break;
 
   case 'b':
+  case 'decA0':
    s.b=1-s.b;
    break;
 
