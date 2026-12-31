@@ -1232,7 +1232,7 @@ document.addEventListener('click', function(e){
   const st=roboLab.dois[m]||(roboLab.dois[m]={nivel:0});
   if(acao==='abrir2') st.nivel=1;
   else if(acao==='fechar2') st.nivel=0;
-  else if(acao==='voltar2') st.nivel=Math.max(1,st.nivel-1);
+  else if(acao==='voltar2') st.nivel=Math.max(0,st.nivel-1);
   else if(acao==='porta') {
     if(alvo.closest('[data-robo-context="3"]')) {
       roboLab.tresPorta=alvo.dataset.tipo;
