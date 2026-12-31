@@ -922,42 +922,116 @@ q+=roboTexto(850,153,'SOMA = '+n4,17);
 
 function roboDiagramaTransistor(tipo,a,b){
   a=roboBit(a); b=roboBit(b);
-  const p=(x,y,txt,bit)=>`<g><rect x="${x}" y="${y}" width="103" height="48" rx="8" fill="#e7f0fd" stroke="#305785" stroke-width="2"/>
-    ${roboTexto(x+8,y+20,txt,15)}${roboTexto(x+8,y+39,'porta '+bit,12,roboCor(bit))}</g>`;
+  // Cada caixa representa um MOSFET separado. Toque para examinar sua estrutura física.
+  const p=(x,y,txt,bit,mos,sinal)=>`<g data-robo="mosfet" data-mos="${mos}" data-sinal="${sinal}"
+    role="button" tabindex="0" aria-label="Abrir interior do transistor ${txt}"
+    style="cursor:pointer">
+    <rect x="${x}" y="${y}" width="103" height="48" rx="8" fill="#e7f0fd" stroke="#305785" stroke-width="2"/>
+    ${roboTexto(x+8,y+20,txt,15)}
+    ${roboTexto(x+8,y+39,'G='+bit+' (abrir)',12,roboCor(bit))}
+    </g>`;
   let q=roboCabecalho('TRANSISTORES CMOS — '+tipo);
-  q+=roboTexto(22,64,'O controle dos transistores depende de A e B.',16);
-  q+=roboTexto(80,102,'VDD (1)',17)+roboTexto(80,330,'GND (0)',17);
+  q+=roboTexto(22,64,'A e B ligam-se às portas (G) dos MOSFETs. Toque num transistor.',16);
+
   if(tipo==='NOT') {
-    q+=roboFio('M340 90 V119',1)+p(290,119,'PMOS',a);
-    q+=roboFio('M340 167 V221',1-a)+p(290,221,'NMOS',a);
-    q+=roboFio('M340 269 V307',0);
-    q+=roboFio('M340 195 H650',1-a)+roboTexto(660,200,'Y = '+(1-a),21);
-    q+=roboTexto(425,140,'PMOS conduz com A=0',15);
-    q+=roboTexto(425,242,'NMOS conduz com A=1',15);
+    const y=1-a;
+    q+=roboTexto(140,95,'VDD (+)',16)+roboFio('M250 90 H340 V119',1);
+    q+=p(290,119,'PMOS A',a,'PMOS','A');
+    q+=roboFio('M340 167 V195 V221',y);
+    q+=p(290,221,'NMOS A',a,'NMOS','A');
+    q+=roboFio('M340 269 V322',0)+roboTexto(360,327,'GND (0)',16);
+    q+=roboFio('M340 195 H650',y)+roboTexto(660,200,'Y = '+y,21);
+    q+=roboTexto(53,144,'A = '+a,17)+roboFio('M135 140 H290',a);
+    q+=roboFio('M135 140 V245 H290',a)+roboPonto(135,140,a);
+    q+=roboTexto(490,153,'PMOS conduz quando A=0',15);
+    q+=roboTexto(490,259,'NMOS conduz quando A=1',15);
   } else if(tipo==='NAND') {
     const y=1-(a&b);
-    q+=roboFio('M330 90 H520',1);
+    // Rede pull-up: PMOS em paralelo ligados a VDD.
+    q+=roboTexto(120,95,'VDD (+)',18)+roboFio('M223 90 H520',1);
     q+=roboFio('M330 90 V116',1)+roboFio('M520 90 V116',1);
-    q+=p(280,116,'PMOS A',a)+p(470,116,'PMOS B',b);
+    q+=roboPonto(330,90,1)+roboPonto(520,90,1);
+    q+=p(280,116,'PMOS A',a,'PMOS','A')+p(470,116,'PMOS B',b,'PMOS','B');
     q+=roboFio('M330 164 V190 H520 V164',y);
-    q+=roboFio('M420 190 H696',y)+roboTexto(703,196,'Y = '+y,21);
-    q+=roboFio('M420 190 V211',y)+p(370,211,'NMOS A',a);
-    q+=roboFio('M420 259 V270',a)+p(370,270,'NMOS B',b);
-    q+=roboFio('M420 318 V347',0);
-    q+=roboTexto(20,378,'PMOS em paralelo; NMOS em série.',15);
+    // Nó de saída entre a rede PMOS e a rede NMOS.
+    q+=roboFio('M420 190 H696',y)+roboPonto(420,190,y)+roboTexto(703,196,'Y = '+y,21);
+    // Rede pull-down: NMOS em série, ligada a GND.
+    q+=roboFio('M420 190 V211',y)+p(370,211,'NMOS A',a,'NMOS','A');
+    q+=roboFio('M420 259 V270',a)+p(370,270,'NMOS B',b,'NMOS','B');
+    q+=roboFio('M420 318 V351',0);
+    q+=roboFio('M400 351 H440',0)+roboFio('M407 359 H433',0);
+    q+=roboTexto(450,357,'GND (0)',18);
+    // Mesma entrada A alimenta as duas portas de controle dos transistores A.
+    q+=roboTexto(35,146,'A = '+a,18,roboCor(a));
+    q+=roboFio('M110 140 H280',a)+roboFio('M160 140 V235 H370',a);
+    q+=roboPonto(160,140,a);
+    // Mesma entrada B alimenta PMOS B e NMOS B. Desvio externo evita
+    // confundir o fio de controle com a saída Y.
+    q+=roboFio('M573 140 H807 V294 H473',b);
+    q+=roboTexto(817,145,'B = '+b,18,roboCor(b));
+    q+=roboPonto(807,140,b);
+    q+=roboTexto(20,401,'PMOS em paralelo: A=0 ou B=0 conecta Y a VDD.',15);
+    q+=roboTexto(20,424,'NMOS em série: A=1 e B=1 conecta Y a GND.',15);
   } else if(tipo==='NOR') {
     const y=1-(a|b);
-    q+=roboFio('M420 90 V110',1)+p(370,110,'PMOS A',a);
-    q+=roboFio('M420 158 V169',1-a)+p(370,169,'PMOS B',b);
+    q+=roboTexto(190,95,'VDD (+)',17)+roboFio('M320 90 H420 V110',1);
+    q+=p(370,110,'PMOS A',a,'PMOS','A')+roboFio('M420 158 V169',1-a);
+    q+=p(370,169,'PMOS B',b,'PMOS','B');
     q+=roboFio('M420 217 H700',y)+roboTexto(705,223,'Y = '+y,20);
     q+=roboFio('M420 217 H295 V247',y)+roboFio('M420 217 H555 V247',y);
-    q+=p(245,247,'NMOS A',a)+p(505,247,'NMOS B',b);
+    q+=p(245,247,'NMOS A',a,'NMOS','A')+p(505,247,'NMOS B',b,'NMOS','B');
     q+=roboFio('M295 295 V330 H555 V295',0);
-    q+=roboTexto(20,379,'PMOS em série; NMOS em paralelo.',15);
+    q+=roboTexto(580,335,'GND (0)',17);
+    q+=roboTexto(70,135,'A = '+a,17,roboCor(a));
+    q+=roboFio('M150 131 H370',a)+roboFio('M150 131 V271 H245',a);
+    q+=roboTexto(660,182,'B = '+b,17,roboCor(b));
+    q+=roboFio('M650 177 H473',b)+roboFio('M650 177 V271 H608',b);
+    q+=roboTexto(20,401,'PMOS em série; NMOS em paralelo.',15);
   } else {
     q+=roboTexto(165,155,'Abra a porta NAND ou NOT do nível anterior.',20);
   }
-  return roboSvg(q,400);
+  return roboSvg(q,450).replace('style="display:block','style="max-height:none;display:block');
+}
+
+// Visão transversal simplificada de um MOSFET de enriquecimento.
+// Não confundir com um diagrama de ligações da NAND: mostra o dispositivo físico.
+function roboDiagramaMOS(tipo,sinal,bit){
+  bit=roboBit(bit);
+  const ehP=tipo==='PMOS';
+  const ligado=ehP?(bit===0):(bit===1);
+  const dopagem=ehP?'P+':'N+';
+  const regiao=ehP?'poço tipo N (n-well)':'corpo tipo P (substrato)';
+  const canal=ehP?'lacunas (cargas positivas)':'elétrons (cargas negativas)';
+  const bodyRail=ehP?'VDD':'GND';
+  let q=roboCabecalho('INTERIOR DO '+tipo+' — ENTRADA '+sinal+' = '+bit);
+  q+=roboTexto(26,70,'Corte transversal didático de um MOSFET de enriquecimento.',18);
+  q+=`<rect x="135" y="173" width="680" height="245" rx="16" fill="${ehP?'#dbeafe':'#fff1d6'}" stroke="#527395" stroke-width="3"/>`;
+  q+=roboTexto(157,393,regiao,18);
+  // Regiões fortemente dopadas e isolante de porta.
+  q+=`<rect x="214" y="212" width="120" height="91" fill="${ehP?'#f9b5b5':'#a6cfef'}" stroke="#44607f" stroke-width="2"/>`;
+  q+=`<rect x="616" y="212" width="120" height="91" fill="${ehP?'#f9b5b5':'#a6cfef'}" stroke="#44607f" stroke-width="2"/>`;
+  q+=roboTexto(250,264,dopagem,23)+roboTexto(650,264,dopagem,23);
+  // Óxido separa eletricamente a porta do semicondutor.
+  q+=`<rect x="334" y="199" width="282" height="13" fill="#fef9c3" stroke="#b58c2f" stroke-width="2"/>`;
+  q+=`<rect x="411" y="141" width="127" height="58" rx="4" fill="#abc1d5" stroke="#344e68" stroke-width="3"/>`;
+  q+=roboTexto(432,174,'PORTA G',17);
+  q+=roboTexto(395,121,sinal+' = '+bit,21,roboCor(bit));
+  // Canal sob o óxido, entre source e drain.
+  q+=`<path d="M334 221 H616" fill="none" stroke="${ligado?'#16a34a':'#94a3b8'}"
+      stroke-width="11" stroke-linecap="round" ${ligado?'':'stroke-dasharray="10 14"'}/>`;
+  q+=roboTexto(380,256,ligado?'CANAL FORMADO':'SEM CANAL CONTÍNUO',17,ligado?'#0f7a3b':'#475569');
+  q+=roboTexto(208,332,'FONTE / S',17)+roboTexto(619,332,'DRENO / D',17);
+  q+=roboFio('M272 212 V178 H244 V147',1);
+  q+=roboFio('M678 212 V178 H705 V147',1);
+  q+=roboTexto(198,141,'S',18)+roboTexto(715,141,'D',18);
+  // Contato de corpo (bulk) preso ao potencial de referência típico CMOS.
+  q+=`<rect x="770" y="248" width="26" height="39" fill="${ehP?'#a6cfef':'#f9b5b5'}" stroke="#527395" stroke-width="2"/>`;
+  q+=roboTexto(733,354,'CORPO B',15)+roboTexto(738,376,'→ '+bodyRail,15);
+  q+=roboTexto(24,453,'CANAL: '+canal,17);
+  q+=roboTexto(24,483,ligado?'ESTADO: conduz entre fonte e dreno (modelo lógico).':'ESTADO: bloqueia entre fonte e dreno (modelo lógico).',17,ligado?'#15803d':'#475569');
+  q+=roboTexto(24,513,ehP?'PMOS liga com G baixo em relação à fonte (VGS negativo).':'NMOS liga com G alto em relação à fonte (VGS positivo).',16);
+  q+=roboTexto(24,539,'O óxido isola a porta; a tensão no gate controla a formação do canal.',16);
+  return roboSvg(q,565).replace('style="display:block','style="max-height:none;display:block');
 }
 
 /* Recalcula os sinais das portas a partir dos bits atuais,
@@ -1018,10 +1092,14 @@ function roboVisao2(m,svgOriginal){
     const x=roboEntradasPortaAtual(m,st.paiNome);
     svg=roboDiagramaPorta(st.paiTipo,x.a,x.b);
   }
-  if(st.nivel===3){
+  if(st.nivel>=3){
     const pai=roboEntradasPortaAtual(m,st.paiNome);
     const x=roboEntradasSubAtual(st.paiTipo,st.subNome,pai.a,pai.b);
-    svg=roboDiagramaTransistor(st.tipo,x.a,x.b);
+    if(st.nivel===3){
+      svg=roboDiagramaTransistor(st.tipo,x.a,x.b);
+    } else if(st.nivel===4){
+      svg=roboDiagramaMOS(st.mosTipo,st.mosSinal,st.mosSinal==='B'?x.b:x.a);
+    }
   }
   return roboBotoes2(m)+`<div style="overflow-x:auto;max-width:100%">${svg}</div>`;
 }
@@ -1155,6 +1233,11 @@ document.addEventListener('click', function(e){
       }
     }
   }
+  else if(acao==='mosfet' && st.nivel===3 && ['PMOS','NMOS'].includes(alvo.dataset.mos)){
+    st.mosTipo=alvo.dataset.mos;
+    st.mosSinal=alvo.dataset.sinal==='B'?'B':'A';
+    st.nivel=4;
+  }
   else if(acao==='toggle3'){roboLab.tresAberto=!roboLab.tresAberto;roboLab.tresPorta=null;roboLab.tresNivel=0;}
   else if(acao==='tipo3'){roboLab.tresTipo=alvo.dataset.tipo;roboLab.tresPorta=null;roboLab.tresNivel=0;}
   else if(acao==='mudarD')roboLab.d^=1;
@@ -1173,6 +1256,14 @@ document.addEventListener('click', function(e){
   render();
 });
 
+// Transistores desenhados em SVG também abrem por Enter ou Espaço.
+document.addEventListener('keydown',function(e){
+  const alvo=e.target.closest('[data-robo="mosfet"]');
+  if(alvo && (e.key==='Enter'||e.key===' ')){
+    e.preventDefault();
+    alvo.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+  }
+});
 
 function seqInfo(name,description){
  return `<div class="kicker">
