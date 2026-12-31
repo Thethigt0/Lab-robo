@@ -851,12 +851,12 @@ function roboDiagrama2(m) {
   return roboSvg(q,440);
 }
 
-function roboDiagramaPorta(tipo,a,b,entradaNome='A'){
+function roboDiagramaPorta(tipo,a,b,entradaNome='A',entradaB='B',identificador=''){
   a=roboBit(a); b=roboBit(b);
   const v={NOT:1-a,AND:a&b,OR:a|b,XOR:a^b,NAND:1-(a&b),NOR:1-(a|b)}[tipo];
-  let q=roboCabecalho('POR DENTRO DA PORTA '+tipo);
+  let q=roboCabecalho('POR DENTRO DA PORTA '+tipo+(identificador&&identificador!==tipo?' — '+identificador:''));
   // NOT possui apenas uma entrada; no MUX, ela inverte o seletor S.
-  if(tipo!=='XOR'&&tipo!=='NOT') q+=roboTexto(24,88,'A = '+a)+roboTexto(24,125,'B = '+b);
+  if(tipo!=='XOR'&&tipo!=='NOT') q+=roboTexto(24,88,entradaNome+' = '+a)+roboTexto(24,125,entradaB+' = '+b);
   if(tipo==='NOT') {
     q+=roboTexto(24,160,entradaNome+' = '+a,19,roboCor(a));
     q+=roboFio('M110 157 H355',a);
@@ -1100,8 +1100,15 @@ function roboVisao2(m,svgOriginal){
   if(st.nivel===1)svg=roboDiagrama2(m);
   if(st.nivel===2){
     const x=roboEntradasPortaAtual(m,st.paiNome);
-    const nomeEntrada=st.paiTipo==='NOT' ? (m==='mux'?'S':m==='decoder'?(st.paiNome==='NOT A0'?'A0':'A1'):'A') : 'A';
-    svg=roboDiagramaPorta(st.paiTipo,x.a,x.b,nomeEntrada);
+    // A porta AND B recebe B e S; a AND A recebe A e ¬S.
+    // São os sinais locais reais, não as letras genéricas da função.
+    const nomeEntrada=st.paiTipo==='NOT' ? (m==='mux'?'S':m==='decoder'?(st.paiNome==='NOT A0'?'A0':'A1'):'A') :
+      m==='mux'&&st.paiNome==='AND B'?'B':
+      m==='mux'&&st.paiNome==='OR'?'A·¬S':'A';
+    const nomeEntradaB=m==='mux'&&st.paiNome==='AND A'?'¬S':
+      m==='mux'&&st.paiNome==='AND B'?'S':
+      m==='mux'&&st.paiNome==='OR'?'B·S':'B';
+    svg=roboDiagramaPorta(st.paiTipo,x.a,x.b,nomeEntrada,nomeEntradaB,m==='mux'?st.paiNome:'');
   }
   if(st.nivel>=3){
     const pai=roboEntradasPortaAtual(m,st.paiNome);
