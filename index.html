@@ -420,12 +420,12 @@ function drawComb(){
 
  let g='';
  if(mode==='decoder'){
-  g=wire('M40 68 H150',A)
+  g=wire('M40 94 H150',A)
    +wire('M40 145 H150',B)
    +box(150,75,140,83,'DEC 2→4',0,'A1, A0')
-   +label(12,72,'A1')
+   +label(12,98,'A1')
    +label(12,149,'A0')
-   +dot(40,68,A)
+   +dot(40,94,A)
    +dot(40,145,B)
    +vals.map((v,i)=>
      wire(`M290 ${98+i*20} H390`,v[1])
