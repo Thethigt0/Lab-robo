@@ -265,11 +265,12 @@ body.robo-lab #robo-back-home{display:block}
  #lab-robo-app .main{padding:13px}
  #lab-robo-app .top{padding:15px}
 }
+#lab-robo-app .adv-flow{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch;margin:14px 0}#lab-robo-app .adv-node{min-width:98px;flex:1;border-radius:9px;border:1px solid #3b6681;background:#183249;color:#f0f7ff;padding:12px 7px;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center}#lab-robo-app .adv-node span{font-size:11px}#lab-robo-app .adv-node strong{font-size:12px;color:#83eaf7;overflow-wrap:anywhere;max-width:100%}#lab-robo-app .adv-node small{color:#b3c8db;font-size:9px}#lab-robo-app .adv-focus{background:#13526b;border-color:#52dafa}#lab-robo-app .adv-arrow{align-self:center;color:#68cee7}#lab-robo-app .adv-cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:12px}#lab-robo-app .adv-cell{background:#152d42;color:#def8ff;border-radius:6px;border:1px solid #3b6681;padding:8px;min-width:0}#lab-robo-app .adv-cell small{display:block;color:#9ac6da;font-size:10px}#lab-robo-app .adv-cell strong{display:block;font:12px ui-monospace,monospace;overflow-wrap:anywhere}#lab-robo-app .adv-active{border-color:#45e7f8;background:#164d66}@media(max-width:580px){#lab-robo-app .adv-node{min-width:100px}#lab-robo-app .adv-arrow{display:none}}
 </style>
 <div class="top">
  <div class="eyebrow">Estudos interativos • Lista de Robô</div>
  <h2>Laboratório Robô</h2>
- <div class="muted">14 módulos no menu • Módulos 1, 2 e 3 com experiências interativas</div>
+ <div class="muted">14 módulos no menu • Todos com experiências interativas</div>
 </div>
 <div class="body">
  <aside class="sidebar" id="robo-side"></aside>
@@ -1448,6 +1449,225 @@ function showModule3(){
  return html+extras();
 }
   
+
+/* Experiências interativas adicionais: módulos 4–14 */
+const adv={
+ tab:0,layer:0,value:5,other:3,address:2,data:7,
+ ram:Array(8).fill(0),flash:Array(8).fill(255),cpuPC:0,cpuACC:0,cpuHalt:false,
+ stack:[],interrupts:0,packets:0,delivered:0,lost:0,pwm:40,
+ robot:0,target:6,kp:0.5,ki:0,kd:0,integral:0,previousError:0,
+ records:[],weight:0.4,bias:0,cache:[],cacheHits:0,cacheMisses:0,
+ cycles:0,queue:[]
+};
+const advTopics=[
+ ['Memória Digital',['RAM e decodificação','ROM','Flash / EEPROM']],
+ ['Processador de 8 Bits',['Busca e execução','ALU','Barramentos']],
+ ['Arquitetura e Software de Base',['Assembly','Pilha','Interrupções']],
+ ['Redes de Computadores',['Enviar pacotes','Perda e recuperação','TCP/IP']],
+ ['Microcontroladores e Embarcados',['Sensores e GPIO','PWM','I²C, SPI e UART']],
+ ['Robótica e Controle',['Controle proporcional','PID','Encoders']],
+ ['Sistemas e Dados',['Banco de dados','Servidor e API','Painel']],
+ ['Inteligência Artificial',['Neurônio','Treinamento','Reforço']],
+ ['Arquitetura Avançada',['Memória cache','Pipeline','Harvard / von Neumann']],
+ ['Representação e Tratamento de Dados',['Conversão numérica','Complemento de dois','Ponto flutuante']],
+ ['Integração e Sistemas Inteligentes',['Sensor → decisão','IoT / MQTT','Segurança e falhas']]
+];
+const advEsc=x=>String(x).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const advBin=(x,w=8)=>(x&((1<<w)-1)).toString(2).padStart(w,'0');
+const advHex=x=>'0x'+(x&255).toString(16).toUpperCase().padStart(2,'0');
+function advBtn(label,action,value,active=false){
+ return '<button type="button" class="switch '+(active?'selected':'')+'" data-action="'+action+'" data-value="'+advEsc(value)+'">'+advEsc(label)+'</button>';
+}
+function advLine(label,body){
+ return '<div class="panel"><div class="result">'+advEsc(label)+'</div><div class="expl">'+body+'</div></div>';
+}
+function advFlow(parts){
+ return '<div class="adv-flow" aria-label="Componentes clicáveis da experiência">'+parts.map((part,i)=>
+ '<button type="button" class="adv-node '+(adv.layer===i%3?'adv-focus':'')+'" data-action="advLayer" data-value="'+Math.min(i,2)+'"><span>'+advEsc(part[0])+'</span><strong>'+advEsc(part[1])+'</strong><small>Destrinchar</small></button>'+(i<parts.length-1?'<span class="adv-arrow" aria-hidden="true">→</span>':'')).join('')+'</div>';
+}
+function advTable(values,selected){
+ return '<div class="adv-cells">'+values.map((v,i)=>'<button type="button" class="adv-cell '+(selected===i?'adv-active':'')+'" data-action="advAddrDirect" data-value="'+i+'"><small>Endereço '+i+'</small><strong>'+advBin(v)+'</strong></button>').join('')+'</div>';
+}
+function advView(mod){
+ const topic=advTopics[mod-3], tab=adv.tab, n=adv.value,m=adv.other;
+ const c=(title,action,val)=>advBtn(title,action,val);
+ let controls=[],parts=[],details=[],summary='',reading='';
+ if(mod===3){
+  const cells=tab===0?adv.ram:tab===1?[0,3,5,9,12,17,34,55]:adv.flash;
+  controls=[c('Próximo endereço: '+adv.address,'advAddr','next'),c('Dado: '+adv.data,'advData','next')];
+  if(tab!==1)controls.push(c(tab===0?'Gravar RAM':'Programar bits Flash','advWrite','write'));
+  if(tab===2)controls.push(c('Apagar setor (todos 1)','advErase','erase'));
+  summary='Endereço '+adv.address+' → '+advBin(cells[adv.address])+' ('+cells[adv.address]+')';
+  reading='Selecione qualquer célula para ver seu conteúdo. '+(tab===0?'A RAM simulada aceita escrita direta, mas em hardware real perde os dados sem energia.':tab===1?'Esta ROM é somente leitura; seu conteúdo foi definido previamente.':'A Flash inicia com bits 1. Programar permite mudar bits de 1 para 0; apagar o setor devolve todos os bits a 1. EEPROM admite regravação por mecanismos próprios.');
+  parts=[['Endereço',adv.address],['Decodificador','1 de 8'],['Célula',advBin(cells[adv.address])],['Barramento', '8 bits']];
+  details=['O endereço em binário escolhe uma das oito posições.','O decodificador habilita somente a célula endereçada.','As linhas de dados carregam oito bits. Gravar e ler são operações diferentes.'];
+  reading+=advTable(cells,adv.address);
+ }else if(mod===4){
+  controls=[c('Operando A: '+n,'advValue','next'),c('Operando B: '+m,'advOther','next'),c('Pulso de clock','advCycle','cpu'),c('Reset CPU','advReset','cpu')];
+  const out=(n+m)&255;
+  const program=['LOAD 3','ADD 2','STORE 0','HALT'];
+  summary=tab===0?'PC '+adv.cpuPC+' · ACC '+adv.cpuACC+' · '+program[adv.cpuPC]:'ALU '+n+' + '+m+' = '+out;
+  reading=tab===0?'Programa didático: LOAD 3 → ADD 2 → STORE 0 → HALT. Cada pulso executa uma instrução. A memória RAM[0] = '+adv.ram[0]+'.':
+   tab===1?'Soma sem sinal de 8 bits: '+advBin(n)+' + '+advBin(m)+' = '+advBin(out)+'. Carry = '+Number(n+m>255)+'. A soma é calculada módulo 256.':
+   'O barramento de endereços identifica uma posição; o de dados transporta os bits; o de controle indica leitura, escrita e outras operações.';
+  parts=[['PC',adv.cpuPC],['Controle',program[adv.cpuPC]],['ALU',out],['Registrador',adv.cpuACC]];
+  details=['O PC aponta a próxima instrução, que a CPU busca na memória.','A unidade de controle decodifica o opcode e habilita caminhos de dados.','A ALU opera sobre registradores; a operação pode atualizar sinais de estado. A CPU demonstrada é simplificada.'];
+ }else if(mod===5){
+  controls=[c('Operando: '+n,'advValue','next'),c('PUSH','advStack','push'),c('POP','advStack','pop'),c('Interrupção','advInterrupt','trigger')];
+  summary=tab===0?'Assembly: LOAD R0, #'+n:tab===1?'Pilha: ['+adv.stack.join(', ')+']':'Interrupções tratadas: '+adv.interrupts;
+  reading=tab===0?'Assembly usa mnemônicos; os bytes de instrução dependem do processador. A CPU executa os bytes produzidos pelo montador.':
+  tab===1?'LIFO: último valor inserido, primeiro a sair. PUSH e POP alteram uma pilha demonstrativa de quatro posições. Um ponteiro de pilha (SP) indica o topo.':
+  'Interrupções transferem temporariamente o fluxo para uma rotina de serviço. Aqui o botão simula apenas a ocorrência do evento.';
+  parts=[['Código','ASM'],['Registradores','R0 / SP'],['Memória',tab===1?adv.stack.length+' itens':'RAM'],['CPU','execução']];
+  details=['O programa é representado por instruções e endereços.','Os registradores e ponteiros guardam valores ou referências a locais de memória.','A CPU busca, decodifica e executa. Uma interrupção exige salvar contexto e retornar com segurança.'];
+ }else if(mod===6){
+  controls=[c('Enviar pacote','advPacket','ok'),c('Perder pacote','advPacket','lost'),c('Retransmitir','advPacket','retry'),c('Zerar contadores','advReset','network')];
+  summary='Enviados '+adv.packets+' · Entregues '+adv.delivered+' · Perdidos '+adv.lost;
+  reading=tab===0?'Uma mensagem é dividida em unidades de transmissão; esta simulação representa entregas, não uma pilha de rede real.':
+  tab===1?'A perda de datagramas é possível. O TCP usa numeração, confirmação, retransmissão e controle de fluxo para entregar um fluxo ordenado.':
+  'Aplicação → transporte (TCP/UDP) → internet (IP) → enlace. Os níveis executam funções diferentes.';
+  parts=[['Origem','cliente'],['Transporte','TCP/UDP'],['Internet','IP'],['Destino','servidor']];
+  details=['Aplicação gera uma mensagem destinada a outro programa.','O transporte administra portas e, no caso do TCP, confiabilidade.','A camada IP encaminha datagramas. A rede não garante ausência de perdas.'];
+ }else if(mod===7){
+  controls=[c('Sensor: '+n,'advValue','next'),c('Limite: '+m,'advOther','next'),c('Duty cycle: '+adv.pwm+'%','advPWM','next')];
+  summary='GPIO '+(n>m?'ALTO':'BAIXO')+' · PWM '+adv.pwm+'%';
+  reading=tab===0?'Um ADC converte uma entrada analógica para um valor digital. O programa compara sensor com limite.':
+  tab===1?'PWM alterna nível alto e baixo; o duty cycle é a fração do período no nível alto. A carga pode responder ao valor médio.':
+  'I²C utiliza SDA/SCL, SPI usa clock e linhas de dados dedicadas e UART é uma interface serial assíncrona. Cada uma tem regras próprias.';
+  parts=[['Sensor',n],['ADC','digital'],['Controle',n>m?1:0],['Atuador',adv.pwm+'%']];
+  details=['Sensores geram sinais com características elétricas próprias.','O microcontrolador lê entradas, aplica regras e controla saídas.','PWM, GPIO, I²C, SPI e UART são meios diferentes de interação com periféricos.'];
+ }else if(mod===8){
+  const error=adv.target-adv.robot;
+  controls=[c('Alvo: '+adv.target,'advTarget','next'),c('Kp: '+adv.kp.toFixed(1),'advGain','p'),c('Ki: '+adv.ki.toFixed(1),'advGain','i'),c('Kd: '+adv.kd.toFixed(1),'advGain','d'),c('Aplicar pulso','advRobot','step'),c('Reset','advReset','robot')];
+  summary='Posição '+adv.robot.toFixed(1)+' · Alvo '+adv.target+' · Erro '+error.toFixed(1);
+  reading=tab===0?'Controle proporcional: saída depende do erro atual, e a velocidade da aproximação depende de Kp.':
+   tab===1?'PID discreto conceitual: saída = Kp·erro + Ki·erro acumulado + Kd·variação do erro. A atuação é limitada e o modelo da planta é simplificado.':
+  'Encoders medem movimento ou posição e alimentam o sistema de realimentação; motores convertem comandos em movimento.';
+  parts=[['Alvo',adv.target],['Comparador',error.toFixed(1)],['Controlador','P / PID'],['Encoder',adv.robot.toFixed(1)]];
+  details=['A referência define a posição desejada.','O comparador mede a diferença entre referência e posição.','O controlador emite comando, o motor age e o encoder realimenta a medida.'];
+ }else if(mod===9){
+  controls=[c('Leitura: '+n,'advValue','next'),c('Registrar no banco','advRecord','save'),c('Apagar registros','advReset','data')];
+  const count=adv.records.length;
+  summary='Registros em memória: '+count;
+  reading=tab===0?'Um banco de dados organiza registros para operações de escrita e consulta. Últimos valores: '+(adv.records.slice(-5).join(', ')||'nenhum')+'.':
+  tab===1?'Uma API recebe requisições, valida entradas e devolve respostas. Este exemplo não envia dados reais pela rede.':
+  'Um painel reúne indicadores a partir das consultas. Média das leituras salvas: '+(count?(adv.records.reduce((a,b)=>a+b,0)/count).toFixed(2):'sem dados')+'.';
+  parts=[['Sensor',n],['Servidor','API'],['Banco',count+' itens'],['Painel','leitura']];
+  details=['Um dispositivo ou usuário produz um novo evento.','Um servidor autentica, valida e processa uma requisição.','O banco persiste informações e um painel as apresenta em métricas.'];
+ }else if(mod===10){
+  const z=adv.weight*n+adv.bias, prediction=1/(1+Math.exp(-z));
+  controls=[c('Entrada: '+n,'advValue','next'),c('Peso: '+adv.weight.toFixed(2),'advWeight','next'),c('Viés: '+adv.bias.toFixed(2),'advBias','next'),c('Passo de treino','advTrain','step')];
+  summary='z = '+z.toFixed(2)+' · Sigmoide = '+prediction.toFixed(3);
+  reading=tab===0?'Um neurônio simples calcula soma ponderada e usa uma função não linear.':
+  tab===1?'Treinamento didático: um passo modifica o peso em direção à meta 1 para a entrada atual, usando um gradiente da perda quadrática. Não é um modelo treinado completo.':
+  'Em aprendizado por reforço, um agente escolhe ações, observa recompensas e busca melhorar sua política de decisões.';
+  parts=[['Entrada',n],['Peso',adv.weight.toFixed(2)],['Soma',z.toFixed(2)],['Ativação',prediction.toFixed(3)]];
+  details=['O modelo lê uma entrada numérica.','Multiplica a entrada pelo peso e soma o viés.','A sigmoide produz saída entre zero e um; o aprendizado ajusta parâmetros de acordo com um objetivo.'];
+ }else if(mod===11){
+  controls=[c('Endereço: '+adv.address,'advAddr','next'),c('Acessar cache','advCache','read'),c('Limpar cache','advReset','cache')];
+  summary='Hits '+adv.cacheHits+' · Misses '+adv.cacheMisses+' · Cache ['+adv.cache.join(', ')+']';
+  reading=tab===0?'Cache simulada de 3 endereços, com substituição FIFO. Hit quando endereço já está na cache; miss implica carregar da RAM.':
+  tab===1?'Um pipeline sobrepõe fases de instruções, como busca, decodificação e execução, para melhorar vazão. Dependências podem exigir esperas.':
+  'Von Neumann compartilha memória de dados e instruções no modelo clássico; Harvard usa caminhos separados para ambos.';
+  parts=[['CPU','pedido'],['Cache',adv.cache.length+'/3'],['RAM','memória'],['Resposta',adv.cacheHits+' hits']];
+  details=['A CPU solicita dados por meio de um endereço.','A cache busca uma cópia local; se não encontrar, consulta a memória principal.','Múltiplos níveis de cache reduzem a latência média, dependendo do padrão de acessos.'];
+ }else if(mod===12){
+  controls=[c('Valor: '+n,'advValue','next'),c('Somar 16','advValue','add16')];
+  const signed=n>=128?n-256:n;
+  summary='Decimal '+n+' · Binário '+advBin(n)+' · Hex '+advHex(n);
+  reading=tab===0?'Cada representação codifica os mesmos oito bits usando uma base distinta.':
+  tab===1?'Complemento de dois interpreta o bit mais significativo como peso negativo. Os bits '+advBin(n)+' representam '+signed+' no intervalo de −128 a 127.':
+  'IEEE 754 define sinal, expoente e fração. A precisão é finita; alguns valores decimais não têm representação binária exata.';
+  parts=[['Decimal',n],['Binário',advBin(n)],['Hex',advHex(n)]];
+  details=['Decomponha o valor em potências de dois para gerar binário.','Agrupe os bits em quartetos para escrever hexadecimal.','A mesma sequência de bits pode ter significado diferente conforme o tipo numérico.'];
+ }else{
+  controls=[c('Sensor: '+n,'advValue','next'),c('Limite: '+m,'advOther','next'),c('Executar ciclo','advCycle','iot'),c('Falha segura','advReset','iot')];
+  const active=n>m;
+  summary='Ação: '+(active?'LIGAR':'AGUARDAR')+' · Ciclos '+adv.cycles;
+  reading=tab===0?'Uma leitura é validada e comparada ao limite, produzindo uma decisão.':
+  tab===1?'MQTT distribui mensagens por tópicos através de um broker. Esta demonstração não cria conexão com nenhum broker.':
+  'Robôs conectados precisam autenticação, tratamento de falhas e estado seguro se a rede ou a energia cair.';
+  parts=[['Sensor',n],['Decisão',active?'SIM':'NÃO'],['Mensagem','MQTT'],['Atuador',active?'ON':'OFF']];
+  details=['A leitura atravessa a entrada e o conversor do microcontrolador.','A lógica decide a ação e pode publicá-la na rede.','O atuador obedece ao comando; falhas precisam de diagnóstico e estado seguro.'];
+ }
+ const layerText=details[Math.min(adv.layer,2)];
+ return '<div class="kicker">MÓDULO '+(mod+1)+' · EXPERIMENTOS INTERATIVOS</div>'+
+ '<h3>'+advEsc(topic[0])+'</h3>'+
+ '<p class="muted">Altere valores, acompanhe a resposta e clique nos componentes para destrinchar.</p>'+
+ '<div class="tabs">'+topic[1].map((name,i)=>advBtn(name,'advTab',i,adv.tab===i)).join('')+'</div>'+
+ '<h3>'+advEsc(topic[1][tab])+'</h3>'+
+ '<div class="controls">'+controls.join('')+'</div>'+
+ advFlow(parts)+advLine(summary,reading)+
+ '<div class="panel"><div class="pill">Destrinchar · camada '+(adv.layer+1)+' de 3</div>'+
+ '<div class="expl">'+advEsc(layerText)+'</div><div class="controls">'+
+ advBtn('← Camada anterior','advDepth','back')+advBtn('Abrir próxima camada →','advDepth','next')+'</div></div>'+
+ '<p class="note">Simulações locais e simplificadas, para aprendizagem. Não substituem circuitos físicos ou protocolos completos.</p>';
+}
+function advAct(action,value){
+ if(action==='advTab'){adv.tab=Number(value);adv.layer=0}
+ else if(action==='advDepth')adv.layer=Math.max(0,Math.min(2,adv.layer+(value==='next'?1:-1)));
+ else if(action==='advLayer')adv.layer=Math.max(0,Math.min(2,Number(value)));
+ else if(action==='advValue')adv.value=(adv.value+(value==='add16'?16:1))&255;
+ else if(action==='advOther')adv.other=(adv.other+1)%16;
+ else if(action==='advAddr')adv.address=(adv.address+1)%8;
+ else if(action==='advAddrDirect')adv.address=Math.max(0,Math.min(7,Number(value)));
+ else if(action==='advData')adv.data=(adv.data+1)&255;
+ else if(action==='advWrite'){if(adv.tab===0)adv.ram[adv.address]=adv.data;else if(adv.tab===2)adv.flash[adv.address]&=adv.data}
+ else if(action==='advErase')adv.flash.fill(255);
+ else if(action==='advCycle'){
+  adv.cycles++;
+  if(value==='cpu'&&!adv.cpuHalt){
+   if(adv.cpuPC===0)adv.cpuACC=3;
+   else if(adv.cpuPC===1)adv.cpuACC=(adv.cpuACC+2)&255;
+   else if(adv.cpuPC===2)adv.ram[0]=adv.cpuACC;
+   else adv.cpuHalt=true;
+   adv.cpuPC=Math.min(3,adv.cpuPC+1);
+  }
+ }
+ else if(action==='advStack'){if(value==='push'&&adv.stack.length<4)adv.stack.push(adv.value);else if(value==='pop')adv.stack.pop()}
+ else if(action==='advInterrupt')adv.interrupts++;
+ else if(action==='advPacket'){
+  if(value==='retry'){if(adv.lost>0){adv.packets++;adv.delivered++;adv.lost--}}
+  else {adv.packets++;if(value==='lost')adv.lost++;else adv.delivered++}
+ }
+ else if(action==='advPWM')adv.pwm=(adv.pwm+10)%110;
+ else if(action==='advTarget')adv.target=(adv.target+2)%12;
+ else if(action==='advGain'){
+  if(value==='p')adv.kp=Number((adv.kp>=1.5?0:adv.kp+0.1).toFixed(1));
+  if(value==='i')adv.ki=Number((adv.ki>=0.5?0:adv.ki+0.1).toFixed(1));
+  if(value==='d')adv.kd=Number((adv.kd>=0.5?0:adv.kd+0.1).toFixed(1));
+ }
+ else if(action==='advRobot'){
+  let error=adv.target-adv.robot;
+  adv.integral=Math.max(-20,Math.min(20,adv.integral+error));
+  let u=adv.kp*error+(adv.tab===1?adv.ki*adv.integral+adv.kd*(error-adv.previousError):0);
+  adv.robot=Math.max(0,Math.min(12,Math.round((adv.robot+Math.max(-2,Math.min(2,u)))*10)/10));
+  adv.previousError=error;
+ }
+ else if(action==='advRecord'){adv.records.push(adv.value);if(adv.records.length>50)adv.records.shift()}
+ else if(action==='advWeight')adv.weight=Number((adv.weight>=1.2?-1.2:adv.weight+0.2).toFixed(2));
+ else if(action==='advBias')adv.bias=Number((adv.bias>=1.2?-1.2:adv.bias+0.2).toFixed(2));
+ else if(action==='advTrain'){
+  let z=adv.weight*adv.value+adv.bias,y=1/(1+Math.exp(-z)),g=-(1-y)*y*(1-y);
+  adv.weight=Math.max(-5,Math.min(5,adv.weight-0.02*g*adv.value));
+  adv.bias=Math.max(-5,Math.min(5,adv.bias-0.02*g));
+ }
+ else if(action==='advCache'){
+  if(adv.cache.includes(adv.address))adv.cacheHits++;
+  else {adv.cacheMisses++;adv.cache.push(adv.address);if(adv.cache.length>3)adv.cache.shift()}
+ }
+ else if(action==='advReset'){
+  if(value==='cpu'){adv.cpuPC=0;adv.cpuACC=0;adv.cpuHalt=false;adv.cycles=0}
+  if(value==='network'){adv.packets=0;adv.delivered=0;adv.lost=0}
+  if(value==='robot'){adv.robot=0;adv.integral=0;adv.previousError=0}
+  if(value==='data')adv.records=[];
+  if(value==='cache'){adv.cache=[];adv.cacheHits=0;adv.cacheMisses=0}
+  if(value==='iot')adv.cycles=0;
+ }
+ else return false;
+ return true;
+}
+
 function render(){
  const side=q('#robo-side');
  const main=q('#robo-main');
@@ -1459,7 +1679,7 @@ function render(){
    data-value="${i}">
    <span class="num">${String(i+1).padStart(2,'0')}</span>
    ${name}
-   <small>${i<3?'Experiência interativa':'Em desenvolvimento'}</small>
+   <small>${'Experiência interativa'}</small>
   </button>
  `).join('');
 
@@ -1472,6 +1692,7 @@ function render(){
  else if(s.module===2){
   main.innerHTML=showModule3();
  }
+ else if(s.module>=3){ main.innerHTML=advView(s.module); }
  else{
   main.innerHTML=`
    <div class="kicker">MÓDULO ${s.module+1}</div>
@@ -1519,6 +1740,8 @@ function clockRise(){
 }
 
 function handle(action,value){
+ if(action.startsWith('adv')){if(advAct(action,value))render();return;}
+ if(action==='module'&&s.module!==Number(value)&&Number(value)>=3){adv.tab=0;adv.layer=0;}
  switch(action){
   case 'module':
    s.module=Number(value);
